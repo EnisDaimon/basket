@@ -1,0 +1,129 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+
+import { maxScore, totalShots, type Playable } from '@/data/catalog';
+import { ZONES, type ZoneCode } from '@/data/zones';
+
+import type { Attempt, ZoneTally } from './attempt-store';
+
+// MOCK OYUN MOTORU: gerçek şut tespiti BasketVision'dan olay olarak gelecek (docs/06).
+// Burada şutlar zamanlayıcıyla taklit edilir: %70 basket, %8 sayılmadı (hak harcamaz).
+
+export type Phase = 'countdown' | 'playing' | 'paused' | 'finished';
+export type Alert = 'none' | 'playerLost' | 'phoneMoved';
+export type LastShot = { kind: 'make' | 'miss' | 'invalid'; points: number; id: number } | null;
+
+const COUNTDOWN = 10;
+const SHOT_EVERY_MS = 2200;
+
+export function useMockGame(p: Playable, opts: { countdownSec?: number; training?: boolean } = {}) {
+  const [phase, setPhase] = useState<Phase>('countdown');
+  const [countdown, setCountdown] = useState(opts.countdownSec ?? COUNTDOWN);
+  const [alert, setAlert] = useState<Alert>('none');
+  const [score, setScore] = useState(0);
+  const [stepIndex, setStepIndex] = useState(0);
+  const [shotsInStep, setShotsInStep] = useState(0);
+  const [timeLeft, setTimeLeft] = useState(p.type === 'ZAMANA_KARSI' ? p.durationSec : (p.timeLimitSec ?? 0));
+  const [lastShot, setLastShot] = useState<LastShot>(null);
+  const tally = useRef<Map<ZoneCode, ZoneTally>>(new Map());
+  const counters = useRef({ made: 0, shots: 0, invalid: 0, seq: 0 });
+  const [doneZones, setDoneZones] = useState<ZoneCode[]>([]);
+
+  const isChallenge = p.type === 'CHALLENGE';
+  const currentZone: ZoneCode | undefined = isChallenge ? p.steps[stepIndex]?.zone : undefined;
+  const stepShots = isChallenge ? (p.steps[stepIndex]?.shots ?? 0) : 0;
+
+  // Geri sayım
+  useEffect(() => {
+    if (phase !== 'countdown' || alert !== 'none') return;
+    const id = setTimeout(() => {
+      if (countdown <= 1) setPhase('playing');
+      setCountdown((c) => Math.max(c - 1, 0));
+    }, 1000);
+    return () => clearTimeout(id);
+  }, [phase, countdown, alert]);
+
+  // Süre (zamana karşı ya da süreli challenge). Duraklatmada da akar (docs/07 §1.3) — burada sadeleştirildi.
+  useEffect(() => {
+    if (phase !== 'playing' || timeLeft <= 0 || (isChallenge && !p.timeLimitSec)) return;
+    const id = setTimeout(() => setTimeLeft((s) => s - 1), 1000);
+    return () => clearTimeout(id);
+  }, [phase, timeLeft, isChallenge, p]);
+
+  const record = useCallback((zone: ZoneCode, made: boolean) => {
+    const t = tally.current.get(zone) ?? { zone, made: 0, attempts: 0 };
+    t.attempts += 1;
+    if (made) t.made += 1;
+    tally.current.set(zone, t);
+    counters.current.shots += 1;
+    if (made) counters.current.made += 1;
+  }, []);
+
+  // Şut simülasyonu
+  useEffect(() => {
+    if (phase !== 'playing' || alert !== 'none') return;
+    const id = setTimeout(() => {
+      const roll = Math.random();
+      const seq = ++counters.current.seq;
+      if (roll < 0.08) {
+        counters.current.invalid += 1;
+        setLastShot({ kind: 'invalid', points: 0, id: seq });
+        return;
+      }
+      const made = roll < 0.78;
+      if (isChallenge) {
+        const zone = currentZone!;
+        record(zone, made);
+        const pts = made ? ZONES[zone].value : 0;
+        if (made) setScore((s) => s + pts);
+        setLastShot({ kind: made ? 'make' : 'miss', points: pts, id: seq });
+        if (shotsInStep + 1 >= stepShots) {
+          setDoneZones((d) => [...d, zone]);
+          setShotsInStep(0);
+          setStepIndex((i) => i + 1);
+        } else setShotsInStep((n) => n + 1);
+      } else {
+        const zones = p.allowedZones;
+        const zone = zones[Math.floor(Math.random() * zones.length)] as ZoneCode;
+        record(zone, made);
+        const pts = made ? ZONES[zone].value : 0;
+        if (made) setScore((s) => s + pts);
+        setLastShot({ kind: made ? 'make' : 'miss', points: pts, id: seq });
+      }
+    }, SHOT_EVERY_MS);
+    return () => clearTimeout(id);
+  }, [phase, alert, isChallenge, currentZone, shotsInStep, stepShots, p, record, lastShot]);
+
+  // Bitiş
+  const challengeDone = isChallenge && stepIndex >= p.steps.length;
+  const timeUp = (!isChallenge || !!p.timeLimitSec) && phase === 'playing' && timeLeft <= 0;
+  const effectivePhase: Phase = phase === 'playing' && (challengeDone || timeUp) ? 'finished' : phase;
+
+  const attempt = (): Attempt => ({
+    playableId: p.id,
+    score,
+    max: isChallenge ? maxScore(p) : undefined,
+    made: counters.current.made,
+    shots: isChallenge ? totalShots(p) : counters.current.shots,
+    invalid: counters.current.invalid,
+    zones: [...tally.current.values()],
+    training: !!opts.training,
+  });
+
+  return {
+    phase: effectivePhase,
+    countdown,
+    alert,
+    score,
+    timeLeft,
+    lastShot,
+    currentZone,
+    shotsLeftInStep: Math.max(stepShots - shotsInStep, 0),
+    stepShots,
+    doneZones,
+    pause: () => setPhase((ph) => (ph === 'playing' || ph === 'countdown' ? 'paused' : ph)),
+    resume: () => setPhase(countdown > 0 ? 'countdown' : 'playing'),
+    clearAlert: () => setAlert('none'),
+    simulate: (a: Alert) => setAlert(a),
+    attempt,
+  };
+}
