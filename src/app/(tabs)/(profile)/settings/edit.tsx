@@ -10,16 +10,18 @@ import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { CITY_CHANGED_AT, ME } from '@/data/mock-profile';
+import { CITY_CHANGED_AT } from '@/data/mock-profile';
 import { CityPicker } from '@/features/profile/city-picker';
+import { useMe } from '@/features/profile/use-me';
 
 const CITY_LOCK_DAYS = 30;
 
 /** E7 · Profili düzenle: fotoğraf, görünen ad, şehir (30 günde bir). Kullanıcı adı değişmez. */
 export default function EditProfile() {
   const { t } = useTranslation();
-  const [name, setName] = useState(ME.name);
-  const [city, setCity] = useState(ME.city);
+  const me = useMe();
+  const [name, setName] = useState(me.name);
+  const [city, setCity] = useState(me.city);
   const [photo, setPhoto] = useState<string>();
   const [picker, setPicker] = useState(false);
 
@@ -46,7 +48,7 @@ export default function EditProfile() {
         </Text>
       </Pressable>
       <TextField label={t('settings.displayName')} value={name} onChangeText={setName} maxLength={32} />
-      <TextField label={t('profileSetup.username')} value={`@${ME.handle}`} disabled leadingIcon="lock" />
+      <TextField label={t('profileSetup.username')} value={`@${me.handle}`} disabled leadingIcon="lock" />
       <View>
         <TextField
           label={t('settings.city')}

@@ -8,18 +8,20 @@ import { NavBar } from '@/components/navigation/nav-bar';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { sendPasswordReset } from '@/features/auth/mock-auth-service';
+import { sendPasswordReset } from '@/features/auth/auth-service';
 import { resetSchema, type ResetValues } from '@/features/auth/schemas';
 
 /** A6 · Şifre sıfırlama. */
 export default function ResetPassword() {
   const { t } = useTranslation();
   const [sent, setSent] = useState(false);
+  const [limited, setLimited] = useState(false);
   const { control, handleSubmit, formState } = useForm<ResetValues>({ resolver: zodResolver(resetSchema), defaultValues: { email: '' } });
 
   const onSubmit = handleSubmit(async ({ email }) => {
-    await sendPasswordReset(email);
-    setSent(true);
+    const res = await sendPasswordReset(email);
+    setLimited(res.error === 'rateLimited');
+    setSent(!res.error);
   });
 
   return (
@@ -46,10 +48,11 @@ export default function ResetPassword() {
             value={field.value}
             onChangeText={(v) => {
               setSent(false);
+              setLimited(false);
               field.onChange(v);
             }}
             onBlur={field.onBlur}
-            error={fieldState.error ? t(fieldState.error.message ?? '') : undefined}
+            error={fieldState.error ? t(fieldState.error.message ?? '') : limited ? t('auth.rateLimited') : undefined}
             helper={sent ? t('auth.resetSent') : undefined}
             helperColor="state/success"
           />

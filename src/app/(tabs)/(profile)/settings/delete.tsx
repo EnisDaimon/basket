@@ -11,18 +11,20 @@ import { Card } from '@/components/ui/card';
 import { HeroIcon } from '@/components/ui/hero-icon';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { ME } from '@/data/mock-profile';
+
 import { useSession } from '@/features/auth/session-store';
 import { usePremium } from '@/features/premium/premium-store';
+import { useMe } from '@/features/profile/use-me';
 
 /** E10 · Hesabı sil: sonuçlar, abonelik hatırlatması, kullanıcı adıyla onay. */
 export default function DeleteAccount() {
   const { t } = useTranslation();
+  const me = useMe();
   const signOut = useSession((s) => s.signOut);
   const isPremium = usePremium((s) => s.isPremium);
   const [confirm, setConfirm] = useState('');
   const typed = confirm.trim().replace(/^@/, '').toLocaleLowerCase('tr-TR');
-  const ok = typed === ME.handle;
+  const ok = typed === me.handle;
 
   return (
     <Screen
@@ -64,12 +66,12 @@ export default function DeleteAccount() {
       ) : null}
       <TextField
         label={t('settings.confirmLabel')}
-        placeholder={ME.handle}
+        placeholder={me.handle}
         value={confirm}
         onChangeText={setConfirm}
         autoCapitalize="none"
         autoCorrect={false}
-        error={typed && !ok && typed.length >= ME.handle.length ? t('settings.confirmMismatch') : undefined}
+        error={typed && !ok && typed.length >= me.handle.length ? t('settings.confirmMismatch') : undefined}
       />
     </Screen>
   );

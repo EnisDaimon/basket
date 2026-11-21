@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import * as WebBrowser from 'expo-web-browser';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Button } from '@/components/ui/button';
@@ -10,7 +10,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { SocialButton } from '@/components/ui/social-button';
 import { Text } from '@/components/ui/text';
 import { LEGAL_LINKS } from '@/constants/links';
-import { signInWithProvider } from '@/features/auth/mock-auth-service';
+import { signInWithProvider } from '@/features/auth/auth-service';
 import { useSession } from '@/features/auth/session-store';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -19,7 +19,7 @@ export default function SignIn() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
-  const signedInNeedsProfile = useSession((s) => s.signedInNeedsProfile);
+  const mockNeedsProfile = useSession((s) => s.mockNeedsProfile);
   const [consent, setConsent] = useState(false);
   const [showConsentError, setShowConsentError] = useState(false);
   const [loading, setLoading] = useState<'apple' | 'google' | null>(null);
@@ -34,8 +34,12 @@ export default function SignIn() {
     if (!requireConsent()) return;
     setLoading(p);
     try {
-      await signInWithProvider(p);
-      signedInNeedsProfile();
+      const res = await signInWithProvider(p);
+      if (res.error) {
+        Alert.alert(t('auth.providerUnavailableTitle'), t('auth.providerUnavailable'));
+        return;
+      }
+      mockNeedsProfile();
       router.replace('/profile-setup');
     } finally {
       setLoading(null);

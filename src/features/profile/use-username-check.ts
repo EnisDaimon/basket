@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-import { checkUsername } from '@/features/auth/mock-auth-service';
+import { checkUsername } from '@/features/auth/auth-service';
 import { USERNAME_PATTERN } from '@/features/auth/schemas';
 
 export type UsernameState =

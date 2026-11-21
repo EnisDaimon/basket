@@ -15,10 +15,12 @@ import { useFriends } from '@/features/friends/friend-store';
 import { useTheme } from '@/theme/theme-provider';
 
 import { Badges, BestScores, Totals } from '@/features/profile/profile-sections';
+import { useMe } from '@/features/profile/use-me';
 
 /** E1 · Profil: kimlik, toplamlar, sezon rozetleri, en iyi skorlar, son oyunlar. */
 export default function MyProfile() {
   const { t } = useTranslation();
+  const me = useMe();
   const { colors } = useTheme();
   const friendCount = useFriends((s) => s.friendCount);
   const requestCount = useFriends((s) => s.incoming.length);
@@ -35,9 +37,9 @@ export default function MyProfile() {
       />
       <ScrollView contentContainerStyle={styles.content}>
         <ProfileHeader
-          name={ME.name}
-          handle={ME.handle}
-          city={`${ME.city} · #${ME.cityRank}`}
+          name={me.name}
+          handle={me.handle}
+          city={`${me.city} · #${ME.cityRank}`}
           actions={
             <>
               <Button kind="outline" fill label={t('profile.editProfile')} leadingIcon="edit" onPress={() => router.push('/settings/edit')} />

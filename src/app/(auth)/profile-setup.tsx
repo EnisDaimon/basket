@@ -34,6 +34,8 @@ export default function ProfileSetup() {
   const [datePickerOpen, setDatePickerOpen] = useState(false);
   const [cityOpen, setCityOpen] = useState(false);
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string>();
   const check = useUsernameCheck(username);
 
   if (isAgeBlocked(ageBlockedUntil)) return <Redirect href="/age-gate" />;
@@ -58,20 +60,29 @@ export default function ProfileSetup() {
 
   const canSubmit = check.kind === 'available' && birth && city;
 
-  const onSubmit = () => {
+  const onSubmit = async () => {
     setSubmitted(true);
+    setSaveError(undefined);
     if (!canSubmit || !birth || !city) return;
     if (ageOn(birth) < MIN_AGE) {
-      blockForAge();
+      await blockForAge();
       router.replace('/age-gate');
       return;
     }
-    completeProfile({ username, birthDate: iso(birth), city, photoUri: photo });
+    setSaving(true);
+    const res = await completeProfile({ username, birthDate: iso(birth), city, photoUri: photo });
+    setSaving(false);
+    if (res.error === 'underAge') {
+      await blockForAge();
+      router.replace('/age-gate');
+    } else if (res.error) {
+      setSaveError(t(res.error === 'usernameTaken' ? 'profileSetup.usernameTaken' : res.error === 'server' ? 'auth.serverError' : 'auth.networkError'));
+    }
   };
 
   return (
     <>
-      <Screen header={<NavBar title={t('profileSetup.title')} backIcon="close" onBack={() => router.replace('/sign-in')} />} footer={<Button label={t('common.continue')} onPress={onSubmit} />} contentGap={18}>
+      <Screen header={<NavBar title={t('profileSetup.title')} backIcon="close" onBack={() => router.replace('/sign-in')} />} footer={<Button label={t('common.continue')} disabled={saving} onPress={() => void onSubmit()} />} contentGap={18}>
         <Pressable accessibilityRole="button" accessibilityLabel={photo ? t('profileSetup.changePhoto') : t('profileSetup.addPhoto')} onPress={pickPhoto} style={styles.photoRow}>
           <View style={[styles.avatar, { backgroundColor: colors['surface/sunken'], borderColor: colors['border/subtle'] }]}>
             {photo ? <Image source={{ uri: photo }} style={styles.avatarImg} /> : <Icon name="camera" size={28} color="text/tertiary" />}
@@ -154,6 +165,11 @@ export default function ProfileSetup() {
           helper={t('profileSetup.cityHelper')}
           error={submitted && !city ? t('profileSetup.required') : undefined}
         />
+        {saveError ? (
+          <Text variant="body/s" color="game/invalid" accessibilityLiveRegion="polite">
+            {saveError}
+          </Text>
+        ) : null}
       </Screen>
       <CityPicker
         visible={cityOpen}

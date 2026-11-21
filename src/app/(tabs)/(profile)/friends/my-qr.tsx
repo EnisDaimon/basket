@@ -8,11 +8,13 @@ import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Text } from '@/components/ui/text';
-import { INVITE_LINK, ME } from '@/data/mock-profile';
+import { INVITE_LINK } from '@/data/mock-profile';
+import { useMe } from '@/features/profile/use-me';
 
 /** E5 · QR kodum: basket.app/i/<kod> (gizli profilde de çalışır). */
 export default function MyQr() {
   const { t } = useTranslation();
+  const me = useMe();
   return (
     <Screen
       header={<NavBar title={t('friends.myQrTitle')} backIcon="close" />}
@@ -21,8 +23,8 @@ export default function MyQr() {
         <View style={styles.identity}>
           <Avatar size={48} />
           <View>
-            <Text variant="title/m">{ME.name}</Text>
-            <Text variant="body/s" color="text/tertiary">{`@${ME.handle}`}</Text>
+            <Text variant="title/m">{me.name}</Text>
+            <Text variant="body/s" color="text/tertiary">{`@${me.handle}`}</Text>
           </View>
         </View>
         {/* QR her temada siyah-beyaz kalır. */}

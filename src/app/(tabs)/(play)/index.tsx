@@ -10,6 +10,7 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { CHALLENGES, findPlayable, TIME_ATTACKS } from '@/data/catalog';
 import { FEATURED_ID, MOCK_BEST, MOCK_DUEL_INVITE, MOCK_PLAYER, MOCK_RECENT } from '@/data/mock-player';
 import { startGame } from '@/features/play/start';
+import { useMe } from '@/features/profile/use-me';
 import { useSystem } from '@/features/system/system-store';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -17,6 +18,7 @@ import { useTheme } from '@/theme/theme-provider';
 export default function PlayHome() {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const me = useMe();
   const featured = findPlayable(FEATURED_ID)!;
   const online = useSystem((s) => s.online);
   const duelChallenge = findPlayable(MOCK_DUEL_INVITE.challengeId)!;
@@ -43,8 +45,8 @@ export default function PlayHome() {
       />
       <ScrollView contentContainerStyle={styles.content}>
         <UserGreetingCard
-          greeting={t('home.greeting', { name: MOCK_PLAYER.displayName })}
-          city={`${MOCK_PLAYER.city} · #${MOCK_PLAYER.cityRank}`}
+          greeting={t('home.greeting', { name: me.firstName })}
+          city={`${me.city} · #${MOCK_PLAYER.cityRank}`}
           daysLeft={t('home.daysLeft', { count: MOCK_PLAYER.daysLeft })}
           season={MOCK_PLAYER.season}
           league={MOCK_PLAYER.league}

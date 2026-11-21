@@ -536,6 +536,7 @@
     "forgotPassword": "Şifremi unuttum",
     "invalidCredentials": "E-posta ya da şifre hatalı. Tekrar dene.",
     "networkError": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
+    "serverError": "Bir sorun oluştu, kaydedilemedi. Biraz sonra tekrar dene.",
     "emailInvalid": "Bu e-posta geçerli görünmüyor.",
     "passwordTooShort": "Şifre en az {{min}} karakter olmalı.",
     "resetTitle": "Şifre sıfırlama",
@@ -548,7 +549,18 @@
     "resend": "Tekrar gönder",
     "resent": "Doğrulama linki tekrar gönderildi.",
     "changeEmail": "E-postayı değiştir",
-    "devVerified": "Doğrulandı say (geliştirme)"
+    "devVerified": "Doğrulandı say (geliştirme)",
+    "emailInUse": "Bu e-postayla bir hesap var. Giriş yapmayı dene.",
+    "rateLimited": "Çok fazla deneme yaptın. Birkaç dakika sonra tekrar dene.",
+    "providerUnavailableTitle": "Henüz hazır değil",
+    "providerUnavailable": "Apple ve Google ile giriş uygulamanın tam sürümünde açılacak. Şimdilik e-postayla devam edebilirsin.",
+    "callbackLoading": "Hesabın doğrulanıyor…",
+    "linkInvalid": "Bu link daha önce kullanılmış ya da süresi dolmuş. Hesabını zaten doğruladıysan giriş yapabilirsin.",
+    "newPasswordTitle": "Yeni şifre",
+    "newPasswordBody": "Hesabın için yeni bir şifre belirle.",
+    "newPassword": "Yeni şifre",
+    "savePassword": "Şifreyi kaydet",
+    "passwordUpdated": "Şifren güncellendi."
   },
   "profileSetup": {
     "title": "Profilini oluştur",

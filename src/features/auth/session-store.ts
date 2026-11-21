@@ -1,43 +1,157 @@
 import { create } from 'zustand';
 
+import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+
+import { cityId, cityName } from './auth-service';
+
 /**
+ * loading       → oturum cihazdan okunuyor (splash açık kalır)
  * signedOut     → karşılama ve giriş ekranları (A)
  * needsProfile  → giriş yapıldı, profil henüz oluşturulmadı (A8)
  * signedIn      → uygulama (sekmeler)
  */
-export type SessionStatus = 'signedOut' | 'needsProfile' | 'signedIn';
+export type SessionStatus = 'loading' | 'signedOut' | 'needsProfile' | 'signedIn';
 
 export type Profile = {
   username: string;
   birthDate: string; // ISO yyyy-mm-dd
   city: string;
+  displayName?: string;
   photoUri?: string;
+  isPremium?: boolean;
 };
+
+export type ProfileError = 'usernameTaken' | 'underAge' | 'network' | 'server';
 
 type SessionState = {
   status: SessionStatus;
   onboardingSeen: boolean;
+  userId?: string;
   email?: string;
   profile?: Profile;
   /** 13 yaş altı denemesinden sonra aynı cihazda 24 saat kayıt engeli (docs/08 §5). */
   ageBlockedUntil?: number;
   markOnboardingSeen: () => void;
-  signedInNeedsProfile: (email?: string) => void;
-  completeProfile: (profile: Profile) => void;
-  blockForAge: () => void;
-  signOut: () => void;
+  /** Oturumu ve profili yeniden okur; yeni durumu döner. */
+  refresh: () => Promise<SessionStatus>;
+  completeProfile: (profile: Profile) => Promise<{ error?: ProfileError }>;
+  blockForAge: () => Promise<void>;
+  signOut: () => Promise<void>;
+  /** Yalnızca geliştirme: Supabase olmadan uygulamaya gir (ekran görüntüleri, tasarım kontrolü). */
+  devSignIn: () => void;
+  /** Mock yol: sahte giriş sonrası profil adımı. */
+  mockNeedsProfile: (email?: string) => void;
 };
 
-// TODO(supabase): oturum Supabase Auth'tan gelecek; bayraklar cihazda kalıcı saklanacak.
-export const useSession = create<SessionState>((set) => ({
-  status: 'signedOut',
+// TODO: onboardingSeen ve ageBlockedUntil cihazda kalıcı saklanacak (expo-sqlite kv-store).
+export const useSession = create<SessionState>((set, get) => ({
+  status: isSupabaseConfigured ? 'loading' : 'signedOut',
   onboardingSeen: false,
   markOnboardingSeen: () => set({ onboardingSeen: true }),
-  signedInNeedsProfile: (email) => set({ status: 'needsProfile', email }),
-  completeProfile: (profile) => set({ status: 'signedIn', profile }),
-  blockForAge: () => set({ status: 'signedOut', ageBlockedUntil: Date.now() + 24 * 60 * 60 * 1000 }),
-  signOut: () => set({ status: 'signedOut', profile: undefined, email: undefined }),
+
+  refresh: async () => {
+    if (!supabase) return get().status;
+    const { data } = await supabase.auth.getSession();
+    const user = data.session?.user;
+    if (!user) {
+      set({ status: 'signedOut', userId: undefined, email: undefined, profile: undefined });
+      return 'signedOut';
+    }
+    const { data: row, error } = await supabase.from('profiles').select('*').eq('id', user.id).maybeSingle();
+    let profile: Profile | undefined;
+    if (error) {
+      // Çevrimdışı açılış: son bilinen profille devam (docs/02 §7). Hiç yoksa profil adımına düşer.
+      profile = readCachedProfile(user.id);
+    } else if (row) {
+      profile = { username: row.username, birthDate: row.birth_date, city: cityName(row.city_id), displayName: row.display_name ?? undefined, isPremium: row.is_premium };
+      writeCachedProfile(user.id, profile);
+    }
+    const status: SessionStatus = profile ? 'signedIn' : 'needsProfile';
+    set({ status, userId: user.id, email: user.email, profile });
+    return status;
+  },
+
+  completeProfile: async (profile) => {
+    if (!supabase) {
+      set({ status: 'signedIn', profile });
+      return {};
+    }
+    const userId = get().userId;
+    if (!userId) return { error: 'network' };
+    // TODO(E): profil fotoğrafı Storage'a (512×512 WebP, docs/02 §3.4).
+    const { error } = await supabase.from('profiles').insert({
+      id: userId,
+      username: profile.username,
+      birth_date: profile.birthDate,
+      city_id: cityId(profile.city),
+      display_name: profile.displayName ?? null,
+    });
+    if (error) {
+      if (error.code === '23505') return { error: 'usernameTaken' };
+      if (error.message.includes('under_minimum_age')) return { error: 'underAge' };
+      // Kodu olmayan hata fetch'in kendisinden gelir (bağlantı yok); kodlu olanlar sunucunun reddi.
+      return { error: error.code ? 'server' : 'network' };
+    }
+    writeCachedProfile(userId, profile);
+    set({ status: 'signedIn', profile });
+    return {};
+  },
+
+  blockForAge: async () => {
+    // 13 yaş altı: profil oluşturulmaz, oturum kapatılır (docs/08 §5).
+    // TODO(supabase): profilsiz auth kullanıcısının silinmesi (delete-account fonksiyonu, E bölümü).
+    if (supabase) await supabase.auth.signOut();
+    set({ status: 'signedOut', profile: undefined, email: undefined, userId: undefined, ageBlockedUntil: Date.now() + 24 * 60 * 60 * 1000 });
+  },
+
+  signOut: async () => {
+    if (supabase) await supabase.auth.signOut();
+    clearCachedProfile();
+    set({ status: 'signedOut', profile: undefined, email: undefined, userId: undefined });
+  },
+
+  devSignIn: () => set({ status: 'signedIn', profile: { username: 'deniz.atar', birthDate: '2008-04-12', city: 'Ankara' } }),
+  mockNeedsProfile: (email) => set({ status: 'needsProfile', email }),
 }));
+
+// Oturum değişikliklerini dinle (giriş, çıkış, token yenileme, linkle doğrulama).
+if (supabase) {
+  void useSession.getState().refresh();
+  supabase.auth.onAuthStateChange((event) => {
+    if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+      // Supabase, dinleyici içinde başka auth çağrısının beklenmemesini öneriyor; bir sonraki tur.
+      setTimeout(() => void useSession.getState().refresh(), 0);
+    }
+  });
+}
+
+const CACHE_KEY = 'basket.profile';
+
+function readCachedProfile(userId: string): Profile | undefined {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    const parsed = raw ? (JSON.parse(raw) as { userId: string; profile: Profile }) : undefined;
+    return parsed?.userId === userId ? parsed.profile : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function writeCachedProfile(userId: string, profile: Profile) {
+  try {
+    localStorage.setItem(CACHE_KEY, JSON.stringify({ userId, profile }));
+  } catch {
+    // Önbellek yazılamazsa sorun değil.
+  }
+}
+
+function clearCachedProfile() {
+  try {
+    localStorage.removeItem(CACHE_KEY);
+  } catch {
+    // yok say
+  }
+}
 
 export function isAgeBlocked(until?: number) {
   return until != null && until > Date.now();
