@@ -15,7 +15,8 @@ import { maxScore, totalShots } from '@/data/catalog';
 import { findAnyPlayable as findPlayable } from '@/features/custom/custom-store';
 import { startGame } from '@/features/play/start';
 import { useSystem } from '@/features/system/system-store';
-import { MOCK_ATTEMPTS, MOCK_BEST, MOCK_RANKS } from '@/data/mock-player';
+import { MOCK_RANKS } from '@/data/mock-player';
+import { useAttemptCount, useBestLabel } from '@/features/game/player-data';
 import { ZONES, zoneLabel, type ZoneCode } from '@/data/zones';
 import { mmss } from '@/features/play/format';
 import { useTheme } from '@/theme/theme-provider';
@@ -27,7 +28,10 @@ export default function ChallengeDetail() {
   const { colors } = useTheme();
   const { id } = useLocalSearchParams<{ id: string }>();
   const p = findPlayable(id ?? '');
+  const bestOf = useBestLabel();
+  const attemptCount = useAttemptCount(id ?? '');
   if (!p) return <Redirect href="/" />;
+  const best = bestOf(p);
 
   const isC = p.type === 'CHALLENGE';
   const used = new Set<ZoneCode>(isC ? p.steps.map((s) => s.zone) : p.allowedZones);
@@ -74,8 +78,8 @@ export default function ChallengeDetail() {
           <SectionHeader title={t('detail.yourScores')} />
           <View style={styles.row}>
             {isC ? <StatBox label={t('detail.maxScore')} value={String(maxScore(p))} /> : <StatBox label={t('detail.duration')} value={mmss(p.durationSec)} />}
-            <StatBox label={t('common.yourBest')} value={MOCK_BEST[p.id] ?? '—'} />
-            <StatBox label={t('detail.attempts')} value={String(MOCK_ATTEMPTS[p.id] ?? 0)} />
+            <StatBox label={t('common.yourBest')} value={best ?? '—'} />
+            <StatBox label={t('detail.attempts')} value={String(attemptCount)} />
           </View>
         </View>
 

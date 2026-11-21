@@ -1,9 +1,11 @@
+import * as Crypto from 'expo-crypto';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { maxScore, totalShots, type Playable } from '@/data/catalog';
 import { ZONES, type ZoneCode } from '@/data/zones';
 
 import type { Attempt, ZoneTally } from './attempt-store';
+import type { ShotEvent } from './game-service';
 
 // MOCK OYUN MOTORU: gerçek şut tespiti BasketVision'dan olay olarak gelecek (docs/06).
 // Burada şutlar zamanlayıcıyla taklit edilir: %70 basket, %8 sayılmadı (hak harcamaz).
@@ -27,6 +29,10 @@ export function useMockGame(p: Playable, opts: { countdownSec?: number; training
   const tally = useRef<Map<ZoneCode, ZoneTally>>(new Map());
   const counters = useRef({ made: 0, shots: 0, invalid: 0, seq: 0 });
   const [doneZones, setDoneZones] = useState<ZoneCode[]>([]);
+  // Şut olayları: sunucu skoru bunlardan yeniden hesaplar (submit-attempt). t: oyun başlangıcından ms.
+  const events = useRef<ShotEvent[]>([]);
+  const startedAt = useRef<number>(0);
+  const lastZone = useRef<ZoneCode | null>(null);
 
   const isChallenge = p.type === 'CHALLENGE';
   const currentZone: ZoneCode | undefined = isChallenge ? p.steps[stepIndex]?.zone : undefined;
@@ -36,7 +42,10 @@ export function useMockGame(p: Playable, opts: { countdownSec?: number; training
   useEffect(() => {
     if (phase !== 'countdown' || alert !== 'none') return;
     const id = setTimeout(() => {
-      if (countdown <= 1) setPhase('playing');
+      if (countdown <= 1) {
+        if (!startedAt.current) startedAt.current = Date.now();
+        setPhase('playing');
+      }
       setCountdown((c) => Math.max(c - 1, 0));
     }, 1000);
     return () => clearTimeout(id);
@@ -50,6 +59,7 @@ export function useMockGame(p: Playable, opts: { countdownSec?: number; training
   }, [phase, timeLeft, isChallenge, p]);
 
   const record = useCallback((zone: ZoneCode, made: boolean) => {
+    events.current.push({ t: Date.now() - startedAt.current, zone, made, valid: true });
     const t = tally.current.get(zone) ?? { zone, made: 0, attempts: 0 };
     t.attempts += 1;
     if (made) t.made += 1;
@@ -65,6 +75,8 @@ export function useMockGame(p: Playable, opts: { countdownSec?: number; training
       const roll = Math.random();
       const seq = ++counters.current.seq;
       if (roll < 0.08) {
+        // Sayılmayan şut: bölge dışı (ör. boyalı alan), hak harcamaz.
+        events.current.push({ t: Date.now() - startedAt.current, zone: null, made: false, valid: false });
         counters.current.invalid += 1;
         setLastShot({ kind: 'invalid', points: 0, id: seq });
         return;
@@ -82,8 +94,10 @@ export function useMockGame(p: Playable, opts: { countdownSec?: number; training
           setStepIndex((i) => i + 1);
         } else setShotsInStep((n) => n + 1);
       } else {
-        const zones = p.allowedZones;
+        // "Aynı bölgeden art arda sayılmaz" kuralı varsa sahte oyuncu bölge değiştirir.
+        const zones = p.noRepeatZone && p.allowedZones.length > 1 ? p.allowedZones.filter((z) => z !== lastZone.current) : p.allowedZones;
         const zone = zones[Math.floor(Math.random() * zones.length)] as ZoneCode;
+        lastZone.current = zone;
         record(zone, made);
         const pts = made ? ZONES[zone].value : 0;
         if (made) setScore((s) => s + pts);
@@ -99,6 +113,7 @@ export function useMockGame(p: Playable, opts: { countdownSec?: number; training
   const effectivePhase: Phase = phase === 'playing' && (challengeDone || timeUp) ? 'finished' : phase;
 
   const attempt = (): Attempt => ({
+    id: Crypto.randomUUID(),
     playableId: p.id,
     score,
     max: isChallenge ? maxScore(p) : undefined,
@@ -107,6 +122,9 @@ export function useMockGame(p: Playable, opts: { countdownSec?: number; training
     invalid: counters.current.invalid,
     zones: [...tally.current.values()],
     training: !!opts.training,
+    events: [...events.current],
+    startedAt: new Date(startedAt.current || Date.now()).toISOString(),
+    completedAt: new Date().toISOString(),
   });
 
   return {

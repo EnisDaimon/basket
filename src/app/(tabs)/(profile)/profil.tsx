@@ -15,12 +15,15 @@ import { useFriends } from '@/features/friends/friend-store';
 import { useTheme } from '@/theme/theme-provider';
 
 import { Badges, BestScores, Totals } from '@/features/profile/profile-sections';
+import { useMyBests, useTotals } from '@/features/game/player-data';
 import { useMe } from '@/features/profile/use-me';
 
 /** E1 · Profil: kimlik, toplamlar, sezon rozetleri, en iyi skorlar, son oyunlar. */
 export default function MyProfile() {
   const { t } = useTranslation();
   const me = useMe();
+  const totals = useTotals();
+  const bests = useMyBests();
   const { colors } = useTheme();
   const friendCount = useFriends((s) => s.friendCount);
   const requestCount = useFriends((s) => s.incoming.length);
@@ -53,9 +56,9 @@ export default function MyProfile() {
             </>
           }
         />
-        <Totals totals={ME.totals} />
+        <Totals totals={totals} />
         <Badges badges={ME.badges} />
-        <BestScores bests={ME.bests} />
+        <BestScores bests={bests} />
         <View style={styles.gap8}>
           <SectionHeader title={t('profile.recentGames')} actionLabel={t('common.all')} onAction={() => router.push('/history')} />
           {HISTORY.slice(0, 3).map((h) => {

@@ -17,6 +17,250 @@ export type Database = {
   }
   public: {
     Tables: {
+      attempt_sessions: {
+        Row: {
+          challenge_id: string
+          expires_at: string
+          id: string
+          issued_at: string
+          nonce: string
+          used_at: string | null
+          user_id: string
+        }
+        Insert: {
+          challenge_id: string
+          expires_at?: string
+          id?: string
+          issued_at?: string
+          nonce?: string
+          used_at?: string | null
+          user_id: string
+        }
+        Update: {
+          challenge_id?: string
+          expires_at?: string
+          id?: string
+          issued_at?: string
+          nonce?: string
+          used_at?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attempt_sessions_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attempt_sessions_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      attempts: {
+        Row: {
+          app_version: string | null
+          challenge_id: string
+          completed_at: string
+          created_at: string
+          id: string
+          invalid_count: number
+          made: number
+          max_score: number | null
+          mode: Database["public"]["Enums"]["challenge_type"]
+          model_version: string | null
+          review_reason: string | null
+          score: number
+          session_id: string | null
+          shots: Json
+          shots_count: number
+          started_at: string
+          status: Database["public"]["Enums"]["attempt_status"]
+          telemetry: Json
+          user_id: string
+        }
+        Insert: {
+          app_version?: string | null
+          challenge_id: string
+          completed_at: string
+          created_at?: string
+          id: string
+          invalid_count: number
+          made: number
+          max_score?: number | null
+          mode: Database["public"]["Enums"]["challenge_type"]
+          model_version?: string | null
+          review_reason?: string | null
+          score: number
+          session_id?: string | null
+          shots: Json
+          shots_count: number
+          started_at: string
+          status: Database["public"]["Enums"]["attempt_status"]
+          telemetry?: Json
+          user_id: string
+        }
+        Update: {
+          app_version?: string | null
+          challenge_id?: string
+          completed_at?: string
+          created_at?: string
+          id?: string
+          invalid_count?: number
+          made?: number
+          max_score?: number | null
+          mode?: Database["public"]["Enums"]["challenge_type"]
+          model_version?: string | null
+          review_reason?: string | null
+          score?: number
+          session_id?: string | null
+          shots?: Json
+          shots_count?: number
+          started_at?: string
+          status?: Database["public"]["Enums"]["attempt_status"]
+          telemetry?: Json
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attempts_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attempts_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: true
+            referencedRelation: "attempt_sessions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "attempts_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      best_scores: {
+        Row: {
+          achieved_at: string
+          attempt_id: string
+          challenge_id: string
+          period: string
+          score: number
+          user_id: string
+        }
+        Insert: {
+          achieved_at: string
+          attempt_id: string
+          challenge_id: string
+          period: string
+          score: number
+          user_id: string
+        }
+        Update: {
+          achieved_at?: string
+          attempt_id?: string
+          challenge_id?: string
+          period?: string
+          score?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "best_scores_attempt_id_fkey"
+            columns: ["attempt_id"]
+            isOneToOne: false
+            referencedRelation: "attempts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "best_scores_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "best_scores_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      challenges: {
+        Row: {
+          allowed_zones: string[] | null
+          created_by: string | null
+          description: string
+          difficulty: Database["public"]["Enums"]["difficulty"]
+          duration_sec: number | null
+          extra_rules: Json
+          id: string
+          max_score: number | null
+          name: string
+          published_at: string
+          source: Database["public"]["Enums"]["challenge_source"]
+          status: string
+          steps: Json | null
+          type: Database["public"]["Enums"]["challenge_type"]
+          version: number
+        }
+        Insert: {
+          allowed_zones?: string[] | null
+          created_by?: string | null
+          description?: string
+          difficulty: Database["public"]["Enums"]["difficulty"]
+          duration_sec?: number | null
+          extra_rules?: Json
+          id: string
+          max_score?: number | null
+          name: string
+          published_at?: string
+          source?: Database["public"]["Enums"]["challenge_source"]
+          status?: string
+          steps?: Json | null
+          type: Database["public"]["Enums"]["challenge_type"]
+          version?: number
+        }
+        Update: {
+          allowed_zones?: string[] | null
+          created_by?: string | null
+          description?: string
+          difficulty?: Database["public"]["Enums"]["difficulty"]
+          duration_sec?: number | null
+          extra_rules?: Json
+          id?: string
+          max_score?: number | null
+          name?: string
+          published_at?: string
+          source?: Database["public"]["Enums"]["challenge_source"]
+          status?: string
+          steps?: Json | null
+          type?: Database["public"]["Enums"]["challenge_type"]
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "challenges_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       cities: {
         Row: {
           id: number
@@ -126,9 +370,72 @@ export type Database = {
           },
         ]
       }
+      user_totals: {
+        Row: {
+          mode: Database["public"]["Enums"]["challenge_type"]
+          period: string
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          mode: Database["public"]["Enums"]["challenge_type"]
+          period: string
+          total: number
+          updated_at: string
+          user_id: string
+        }
+        Update: {
+          mode?: Database["public"]["Enums"]["challenge_type"]
+          period?: string
+          total?: number
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_totals_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      zones: {
+        Row: {
+          code: string
+          value: number
+        }
+        Insert: {
+          code: string
+          value: number
+        }
+        Update: {
+          code?: string
+          value?: number
+        }
+        Relationships: []
+      }
     }
     Views: {
-      [_ in never]: never
+      my_challenge_stats: {
+        Row: {
+          attempts: number | null
+          best_any: number | null
+          best_valid: number | null
+          challenge_id: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "attempts_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Functions: {
       check_username: {
@@ -138,8 +445,25 @@ export type Database = {
           suggestions: string[]
         }[]
       }
+      current_period: { Args: never; Returns: string }
+      score_shots: {
+        Args: {
+          c: Database["public"]["Tables"]["challenges"]["Row"]
+          shots: Json
+        }
+        Returns: Record<string, unknown>
+      }
+      start_attempt: {
+        Args: { p_challenge: string; p_user: string }
+        Returns: Json
+      }
+      submit_attempt: { Args: { p: Json; p_user: string }; Returns: Json }
     }
     Enums: {
+      attempt_status: "valid" | "under_review" | "rejected" | "practice"
+      challenge_source: "CATALOG" | "CUSTOM"
+      challenge_type: "CHALLENGE" | "ZAMANA_KARSI"
+      difficulty: "KOLAY" | "ORTA" | "ZOR"
       profile_visibility: "public" | "private"
     }
     CompositeTypes: {
@@ -268,6 +592,10 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
+      attempt_status: ["valid", "under_review", "rejected", "practice"],
+      challenge_source: ["CATALOG", "CUSTOM"],
+      challenge_type: ["CHALLENGE", "ZAMANA_KARSI"],
+      difficulty: ["KOLAY", "ORTA", "ZOR"],
       profile_visibility: ["public", "private"],
     },
   },

@@ -8,7 +8,8 @@ import { Icon } from '@/components/icon/icon';
 import { TopBar } from '@/components/navigation/top-bar';
 import { SectionHeader } from '@/components/ui/section-header';
 import { CHALLENGES, findPlayable, TIME_ATTACKS } from '@/data/catalog';
-import { FEATURED_ID, MOCK_BEST, MOCK_DUEL_INVITE, MOCK_PLAYER, MOCK_RECENT } from '@/data/mock-player';
+import { FEATURED_ID, MOCK_DUEL_INVITE, MOCK_PLAYER } from '@/data/mock-player';
+import { useBestLabel, useRecent } from '@/features/game/player-data';
 import { startGame } from '@/features/play/start';
 import { useMe } from '@/features/profile/use-me';
 import { useSystem } from '@/features/system/system-store';
@@ -19,6 +20,8 @@ export default function PlayHome() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const me = useMe();
+  const bestOf = useBestLabel();
+  const recent = useRecent(3);
   const featured = findPlayable(FEATURED_ID)!;
   const online = useSystem((s) => s.online);
   const duelChallenge = findPlayable(MOCK_DUEL_INVITE.challengeId)!;
@@ -58,7 +61,7 @@ export default function PlayHome() {
           title={featured.name}
           description={featured.description}
           stats={[
-            [t('home.bestScore'), MOCK_BEST[featured.id] ?? '—'],
+            [t('home.bestScore'), bestOf(featured) ?? '—'],
             [t('home.timeLeft'), t('home.days', { count: MOCK_PLAYER.daysLeft })],
           ]}
           playLabel={online ? t('home.play') : t('system.playTraining')}
@@ -94,22 +97,24 @@ export default function PlayHome() {
           onPress={() => router.push({ pathname: '/duel/[id]', params: { id: 'd1' } })}
         />
         <PromoBanner eyebrow={t('home.promoEyebrow')} title={t('home.promoTitle')} />
-        <View style={styles.recent}>
-          <SectionHeader title={t('home.recent')} actionLabel={t('common.all')} onAction={() => router.navigate('/history')} />
-          {MOCK_RECENT.map((r) => (
-            <SessionRow
-              key={r.id}
-              title={r.title}
-              meta={r.meta}
-              score={r.score}
-              label={r.label}
-              success={r.success}
-              icon={r.icon}
-              tone={r.icon === 'flame' ? 'brand' : 'neutral'}
-              onPress={() => openDetail(r.id)}
-            />
-          ))}
-        </View>
+        {recent.length ? (
+          <View style={styles.recent}>
+            <SectionHeader title={t('home.recent')} actionLabel={t('common.all')} onAction={() => router.navigate('/history')} />
+            {recent.map((r) => (
+              <SessionRow
+                key={r.key}
+                title={r.title}
+                meta={r.meta}
+                score={r.score}
+                label={r.label}
+                success={r.success}
+                icon={r.icon}
+                tone={r.tone}
+                onPress={() => openDetail(r.playableId)}
+              />
+            ))}
+          </View>
+        ) : null}
       </ScrollView>
     </View>
   );

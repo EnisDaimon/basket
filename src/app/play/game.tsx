@@ -36,11 +36,14 @@ function Game({ p, training }: { p: Playable; training?: string }) {
   const { width, height } = useWindowDimensions();
   const g = useMockGame(p, { training: training === '1' });
   const setLast = useAttempt((s) => s.setLast);
+  const takeSession = useAttempt((s) => s.takeSession);
   const isC = p.type === 'CHALLENGE';
 
   useEffect(() => {
     if (g.phase === 'finished') {
-      setLast(g.attempt());
+      const a = g.attempt();
+      // Antrenmanda oturum kullanılmaz; tablolara girecek oyunda B8'de alınan oturum bağlanır.
+      setLast(a.training ? a : { ...a, sessionId: takeSession(p.id) });
       router.replace({ pathname: '/play/result', params: { id: p.id } });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps

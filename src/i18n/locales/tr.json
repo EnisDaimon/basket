@@ -114,6 +114,7 @@
     "close": "Kapat"
   },
   "game": {
+    "startFailedTitle": "Oyun başlatılamadı",
     "nextZone": "Sıradaki bölge",
     "pointsLabel": "{{range}} · {{points}} puan",
     "score": "Skor",
@@ -155,6 +156,7 @@
     "review": "Skorun inceleniyor. Kısa süre içinde tablolara eklenecek, sonucu bildirimle haber vereceğiz.",
     "training": "Antrenman · Bu skor tablolara ve düellolara girmez, yalnızca geçmişinde kalır.",
     "underReview": "İncelemede",
+    "failed": "Bu deneme kaydedilemedi. Bir sorun oluştu; tekrar oynayabilirsin.",
     "trainingTag": "Antrenman",
     "offline": "Çevrimdışısın",
     "playAgain": "Tekrar oyna",
@@ -364,7 +366,16 @@
     "invalid": "Sayılmadı",
     "line": "Çizgi",
     "attempts": "{{count}} deneme",
-    "training": "Antrenman"
+    "training": "Antrenman",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "trainingNote": "Antrenman · Tablolara girmedi",
+    "reviewNote": "İncelemede",
+    "rejectedNote": "Kaydedilmedi",
+    "scorePoints": "{{n}} puan",
+    "accuracyPct": "%{{pct}} İsabet",
+    "madeCount": "{{n}} basket",
+    "outOfZone": "Bölge dışı"
   },
   "friends": {
     "title": "Arkadaşlar",

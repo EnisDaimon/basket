@@ -8,9 +8,9 @@ import { NavBar } from '@/components/navigation/nav-bar';
 import { EmptyState } from '@/components/ui/empty-state';
 import { FilterChip } from '@/components/ui/filter-chip';
 import { Text } from '@/components/ui/text';
-import { HISTORY } from '@/data/mock-profile';
 import { findAnyPlayable } from '@/features/custom/custom-store';
 import { playableIcon } from '@/features/duels/format';
+import { useHistory } from '@/features/game/player-data';
 import { useDemoEmpty } from '@/features/system/system-store';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -22,7 +22,8 @@ export default function History() {
   const { colors } = useTheme();
   const [filter, setFilter] = useState<Filter>('all');
   const empty = useDemoEmpty();
-  const items = (empty ? [] : HISTORY).filter((h) => filter === 'all' || findAnyPlayable(h.playableId)?.type === filter);
+  const history = useHistory();
+  const items = (empty ? [] : history).filter((h) => filter === 'all' || findAnyPlayable(h.playableId)?.type === filter);
   const days = [...new Set(items.map((h) => h.day))];
 
   return (
