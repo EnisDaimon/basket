@@ -1,7 +1,9 @@
 import { router, type Href } from 'expo-router';
 import { create } from 'zustand';
 
-// MOCK abonelik. TODO(supabase): RevenueCat/StoreKit + profiles.premium_until (docs/02).
+import { isSupabaseConfigured } from '@/lib/supabase';
+
+// Abonelik durumu. Gerçek modda profiles.is_premium'dan (session-store yazar). TODO: RevenueCat satın alma (docs/02 §3.7).
 
 export type Plan = 'yearly' | 'monthly';
 export type PremiumReason = 'league' | 'custom' | 'settings';
@@ -16,6 +18,8 @@ type State = {
 export const usePremium = create<State>((set) => ({
   isPremium: false,
   purchase: async () => {
+    // Gerçek modda premium yalnızca sunucudan gelir; satın alma RevenueCat + development build ile gelecek.
+    if (isSupabaseConfigured) throw new Error('purchase_unavailable');
     await new Promise((r) => setTimeout(r, 600));
     set({ isPremium: true });
   },

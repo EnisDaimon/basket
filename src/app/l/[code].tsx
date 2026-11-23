@@ -1,16 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon/icon';
-import { askNotificationsOnce } from '@/features/system/system-store';
 import { Screen } from '@/components/layout/screen';
 import { NavBar } from '@/components/navigation/nav-bar';
 import { Button } from '@/components/ui/button';
 import { HeroIcon } from '@/components/ui/hero-icon';
 import { StatBox } from '@/components/ui/stat-box';
 import { Text } from '@/components/ui/text';
-import { LEAGUE_MAX_MEMBERS, previewInvite } from '@/data/mock-rankings';
+import { LEAGUE_MAX_MEMBERS, previewInvite as mockPreview } from '@/data/mock-rankings';
+import { joinLeague, previewInvite, type InvitePreview } from '@/features/rankings/rankings-service';
+import { askNotificationsOnce } from '@/features/system/system-store';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-provider';
 
 /**
@@ -21,8 +24,66 @@ export default function JoinLeague() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { code = '' } = useLocalSearchParams<{ code: string }>();
-  const inv = previewInvite(code);
+  const live = isSupabaseConfigured;
+  const [inv, setInv] = useState<InvitePreview | undefined>(() => {
+    if (live) return undefined;
+    const m = mockPreview(code);
+    return { valid: true, leagueId: 'cumartesi-ekibi', name: m.name, owner: m.owner, members: m.members, max: LEAGUE_MAX_MEMBERS, full: m.full, member: false };
+  });
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string>();
   const close = () => (router.canGoBack() ? router.back() : router.replace('/siralama'));
+
+  useEffect(() => {
+    if (!live) return;
+    let cancelled = false;
+    void previewInvite(code).then((res) => {
+      if (!cancelled) setInv(res.data ?? { valid: false });
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [code, live]);
+
+  const openLeague = (id: string) => router.replace({ pathname: '/league/[id]', params: { id } });
+
+  const join = async () => {
+    if (!inv?.valid) return;
+    if (!live) {
+      router.replace('/siralama');
+      askNotificationsOnce();
+      return;
+    }
+    if (inv.member) return openLeague(inv.leagueId);
+    setBusy(true);
+    const res = await joinLeague(code);
+    setBusy(false);
+    if (res.data) {
+      openLeague(res.data);
+      askNotificationsOnce();
+    } else {
+      setError(t(res.error === 'leagueFull' ? 'rankings.full' : res.error === 'invalidInvite' ? 'rankings.inviteInvalid' : 'rankings.joinFailed'));
+    }
+  };
+
+  if (!inv) {
+    return (
+      <Screen gutter={24} header={<NavBar backIcon="close" bare onBack={close} />}>
+        <ActivityIndicator color={colors['brand/primary']} />
+      </Screen>
+    );
+  }
+
+  if (!inv.valid) {
+    return (
+      <Screen gutter={24} contentGap={20} header={<NavBar backIcon="close" bare onBack={close} />} footer={<Button kind="outline" label={t('rankings.close')} onPress={close} />}>
+        <HeroIcon icon="group" />
+        <Text variant="body/m" color="text/secondary">
+          {t('rankings.inviteInvalid')}
+        </Text>
+      </Screen>
+    );
+  }
 
   return (
     <Screen
@@ -31,10 +92,7 @@ export default function JoinLeague() {
       header={<NavBar backIcon="close" bare onBack={close} />}
       footer={
         <>
-          <Button label={t('rankings.join')} disabled={inv.full} onPress={() => {
-              router.replace('/siralama');
-              askNotificationsOnce();
-            }} />
+          <Button label={inv.member ? t('rankings.openLeague') : t('rankings.join')} disabled={(inv.full && !inv.member) || busy} onPress={() => void join()} />
           <Button kind="text" label={inv.full ? t('rankings.close') : t('rankings.notNow')} style={styles.center} onPress={close} />
         </>
       }>
@@ -47,18 +105,18 @@ export default function JoinLeague() {
           {inv.name}
         </Text>
         <Text variant="body/m" color="text/secondary">
-          {t('rankings.joinBody', { owner: inv.owner })}
+          {inv.member ? t('rankings.alreadyMember') : t('rankings.joinBody', { owner: inv.owner })}
         </Text>
       </View>
       <View style={styles.stats}>
-        <StatBox label={t('rankings.memberCount')} value={`${inv.members}/${LEAGUE_MAX_MEMBERS}`} />
+        <StatBox label={t('rankings.memberCount')} value={`${inv.members}/${inv.max}`} />
         <StatBox label={t('rankings.founder')} value={inv.owner} />
       </View>
-      {inv.full ? (
+      {(inv.full && !inv.member) || error ? (
         <View style={[styles.full, { backgroundColor: colors['brand/primary-subtle'], borderColor: colors['game/invalid'] }]} accessibilityLiveRegion="polite">
           <Icon name="warning" size={20} color="game/invalid" />
           <Text variant="body/m" style={styles.flex}>
-            {t('rankings.full')}
+            {error ?? t('rankings.full')}
           </Text>
         </View>
       ) : null}

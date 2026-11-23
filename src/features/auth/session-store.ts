@@ -1,6 +1,7 @@
 import { create } from 'zustand';
 
 import { isSupabaseConfigured, supabase } from '@/lib/supabase';
+import { usePremium } from '@/features/premium/premium-store';
 
 import { cityId, cityName } from './auth-service';
 
@@ -67,6 +68,8 @@ export const useSession = create<SessionState>((set, get) => ({
       writeCachedProfile(user.id, profile);
     }
     const status: SessionStatus = profile ? 'signedIn' : 'needsProfile';
+    // Premium sunucuda tutulur (yalnızca RevenueCat webhook'u değiştirir); arayüz buradan okur.
+    usePremium.getState().setPremium(Boolean(profile?.isPremium));
     set({ status, userId: user.id, email: user.email, profile });
     return status;
   },

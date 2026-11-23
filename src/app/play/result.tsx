@@ -49,7 +49,9 @@ export default function Result() {
   const params = useLocalSearchParams<{ id: string; state?: SaveState }>();
   const a = useAttempt((s) => s.last) ?? FALLBACK;
   const p = findPlayable(a.playableId);
-  const { save, personalBest } = useSubmitAttempt(a, params.state);
+  const { save, personalBest, rankUp } = useSubmitAttempt(a, params.state);
+  // Sahte modda Figma örneği; gerçekte sunucunun döndürdüğü şehir sırası.
+  const rankCard = isSupabaseConfigured ? rankUp : { city: MOCK_PLAYER.city, rank: MOCK_PLAYER.cityRank, up: 5 };
 
   if (!p) return <Redirect href="/" />;
   const isC = p.type === 'CHALLENGE';
@@ -97,14 +99,13 @@ export default function Result() {
           </Text>
         </View>
 
-        {/* TODO(C): sıra değişimi sıralama bölümüyle gelecek; şimdilik yalnızca sahte modda. */}
-        {save === 'saved' && !isSupabaseConfigured ? (
+        {save === 'saved' && rankCard ? (
           <View style={[styles.rank, { backgroundColor: colors['brand/primary-subtle'], borderColor: colors['border/subtle'] }]}>
             <Icon name="trophy" size={28} color="brand/primary" />
             <View style={styles.flex}>
-              <Text variant="title/s">{t('result.rankUp', { city: MOCK_PLAYER.city, rank: MOCK_PLAYER.cityRank })}</Text>
+              <Text variant="title/s">{t('result.rankUp', { city: rankCard.city, rank: rankCard.rank })}</Text>
               <Text variant="body/s" color="state/success">
-                {t('result.rankUpDetail', { n: 5 })}
+                {rankCard.up ? t('result.rankUpDetail', { n: rankCard.up }) : t('result.rankNew')}
               </Text>
             </View>
           </View>

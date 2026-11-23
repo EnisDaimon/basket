@@ -31,7 +31,7 @@ export function Badges({ badges }: { badges: Badge[] }) {
       <SectionHeader title={t('profile.badges')} />
       <View style={styles.row}>
         {badges.map((b) => (
-          <SeasonBadge key={b.season} medal={b.medal} season={b.season} label={t('profile.badgeLabel', { rank: b.rank, scope: b.scope })} />
+          <SeasonBadge key={`${b.season}-${b.scope}-${b.rank}`} medal={b.medal} season={b.season} label={t('profile.badgeLabel', { rank: b.rank, scope: b.scope })} />
         ))}
       </View>
     </View>

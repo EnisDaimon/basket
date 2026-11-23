@@ -1,8 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { Redirect, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
 import QRCode from 'react-native-qrcode-svg';
 
 import { MemberRow } from '@/components/cards/list-rows';
@@ -14,18 +14,46 @@ import { Card } from '@/components/ui/card';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Text } from '@/components/ui/text';
 import { FRIENDS, LEAGUES } from '@/data/mock-rankings';
+import { inviteLink, leagueInviteCode, useLeague } from '@/features/rankings/rankings-service';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-provider';
 
 /** C5 · Lig daveti: QR göster, davet linki (basket.app/l/<kod>), arkadaş listesinden davet. */
 export default function Invite() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const league = LEAGUES.find((l) => l.id === id);
+  const { id = '' } = useLocalSearchParams<{ id: string }>();
+  const live = isSupabaseConfigured;
+  const mock = LEAGUES.find((l) => l.id === id);
+  const real = useLeague(id, live);
+  const [code, setCode] = useState<string | undefined>(live ? undefined : mock?.inviteCode);
+  const [failed, setFailed] = useState(false);
   const [copied, setCopied] = useState(false);
   const [invited, setInvited] = useState<Record<string, boolean>>(Object.fromEntries(FRIENDS.map((f) => [f.name, f.invited])));
-  if (!league) return <Redirect href="/siralama" />;
-  const link = `basket.app/l/${league.inviteCode}`;
+
+  useEffect(() => {
+    if (!live) return;
+    let cancelled = false;
+    void leagueInviteCode(id).then((res) => {
+      if (cancelled) return;
+      if (res.data) setCode(res.data);
+      else setFailed(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [id, live]);
+
+  const leagueName = live ? real.league?.name : mock?.name;
+  if ((!live && !mock) || failed) return <Redirect href="/siralama?scope=leagues" />;
+  if (!code || !leagueName) {
+    return (
+      <Screen header={<NavBar title={t('rankings.inviteTitle')} backIcon="close" />}>
+        <ActivityIndicator color={colors['brand/primary']} />
+      </Screen>
+    );
+  }
+  const link = inviteLink(code);
 
   return (
     <Screen header={<NavBar title={t('rankings.inviteTitle')} backIcon="close" />}>
@@ -67,12 +95,18 @@ export default function Invite() {
       <Button
         label={t('rankings.shareLink')}
         leadingIcon="share"
-        onPress={() => void Share.share({ message: t('rankings.shareMessage', { name: league.name, link: `https://${link}` }) })}
+        onPress={() => void Share.share({ message: t('rankings.shareMessage', { name: leagueName, link: `https://${link}` }) })}
       />
 
       <View style={styles.gap6}>
         <SectionHeader title={t('rankings.friends')} />
-        {FRIENDS.map((f) => (
+        {/* TODO(E): arkadaş listesinden davet (friendships). */}
+        {live ? (
+          <Text variant="body/s" color="text/tertiary">
+            {t('rankings.friendsSoon')}
+          </Text>
+        ) : null}
+        {(live ? [] : FRIENDS).map((f) => (
           <MemberRow
             key={f.name}
             name={f.name}

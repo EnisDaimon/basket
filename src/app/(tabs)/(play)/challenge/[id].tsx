@@ -16,6 +16,8 @@ import { findAnyPlayable as findPlayable } from '@/features/custom/custom-store'
 import { startGame } from '@/features/play/start';
 import { useSystem } from '@/features/system/system-store';
 import { MOCK_RANKS } from '@/data/mock-player';
+import { useChallengeRanks } from '@/features/rankings/rankings-service';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { useAttemptCount, useBestLabel } from '@/features/game/player-data';
 import { ZONES, zoneLabel, type ZoneCode } from '@/data/zones';
 import { mmss } from '@/features/play/format';
@@ -30,8 +32,11 @@ export default function ChallengeDetail() {
   const p = findPlayable(id ?? '');
   const bestOf = useBestLabel();
   const attemptCount = useAttemptCount(id ?? '');
+  const liveRanks = useChallengeRanks(id ?? '', isSupabaseConfigured);
   if (!p) return <Redirect href="/" />;
   const best = bestOf(p);
+  const fmtRank = (r: number | null | undefined) => (r != null ? `#${r.toLocaleString('tr-TR')}` : '—');
+  const ranks = isSupabaseConfigured ? { city: fmtRank(liveRanks?.city), country: fmtRank(liveRanks?.country), league: fmtRank(liveRanks?.league) } : MOCK_RANKS;
 
   const isC = p.type === 'CHALLENGE';
   const used = new Set<ZoneCode>(isC ? p.steps.map((s) => s.zone) : p.allowedZones);
@@ -86,9 +91,9 @@ export default function ChallengeDetail() {
         <View style={styles.gap8}>
           <SectionHeader title={t('detail.ranking')} actionLabel={t('common.all')} onAction={() => router.push('/siralama')} />
           <View style={styles.row}>
-            <StatBox label={t('detail.inCity')} value={MOCK_RANKS.city} />
-            <StatBox label={t('detail.inCountry')} value={MOCK_RANKS.country} />
-            <StatBox label={t('detail.inLeague')} value={MOCK_RANKS.league} />
+            <StatBox label={t('detail.inCity')} value={ranks.city} />
+            <StatBox label={t('detail.inCountry')} value={ranks.country} />
+            <StatBox label={t('detail.inLeague')} value={ranks.league} />
           </View>
         </View>
       </ScrollView>

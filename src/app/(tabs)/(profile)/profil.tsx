@@ -17,6 +17,9 @@ import { useTheme } from '@/theme/theme-provider';
 import { Badges, BestScores, Totals } from '@/features/profile/profile-sections';
 import { useMyBests, useTotals } from '@/features/game/player-data';
 import { useMe } from '@/features/profile/use-me';
+import { periodLabel, useMyBadges, useMyCityRank } from '@/features/rankings/rankings-service';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import type { Badge } from '@/data/mock-profile';
 
 /** E1 · Profil: kimlik, toplamlar, sezon rozetleri, en iyi skorlar, son oyunlar. */
 export default function MyProfile() {
@@ -24,6 +27,14 @@ export default function MyProfile() {
   const me = useMe();
   const totals = useTotals();
   const bests = useMyBests();
+  const cityRank = useMyCityRank(isSupabaseConfigured);
+  const myBadges = useMyBadges(isSupabaseConfigured);
+  const MEDALS = ['gold', 'silver', 'bronze'] as const;
+  // Sezon rozetleri: en yeni 3 (C). Kapsam şehir adı ya da Türkiye.
+  const badges: Badge[] = isSupabaseConfigured
+    ? (myBadges ?? []).slice(0, 3).map((b) => ({ medal: MEDALS[b.rank - 1] ?? 'bronze', season: periodLabel(b.period), rank: b.rank, scope: b.city ?? 'Türkiye' }))
+    : ME.badges;
+  const rankLabel = isSupabaseConfigured ? (cityRank != null ? ` · #${cityRank}` : '') : ` · #${ME.cityRank}`;
   const { colors } = useTheme();
   const friendCount = useFriends((s) => s.friendCount);
   const requestCount = useFriends((s) => s.incoming.length);
@@ -42,7 +53,7 @@ export default function MyProfile() {
         <ProfileHeader
           name={me.name}
           handle={me.handle}
-          city={`${me.city} · #${ME.cityRank}`}
+          city={`${me.city}${rankLabel}`}
           actions={
             <>
               <Button kind="outline" fill label={t('profile.editProfile')} leadingIcon="edit" onPress={() => router.push('/settings/edit')} />
@@ -57,7 +68,7 @@ export default function MyProfile() {
           }
         />
         <Totals totals={totals} />
-        <Badges badges={ME.badges} />
+        <Badges badges={badges} />
         <BestScores bests={bests} />
         <View style={styles.gap8}>
           <SectionHeader title={t('profile.recentGames')} actionLabel={t('common.all')} onAction={() => router.push('/history')} />

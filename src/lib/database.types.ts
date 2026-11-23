@@ -276,6 +276,113 @@ export type Database = {
         }
         Relationships: []
       }
+      league_invites: {
+        Row: {
+          code: string
+          created_at: string
+          created_by: string
+          expires_at: string
+          league_id: string
+          revoked_at: string | null
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          created_by: string
+          expires_at?: string
+          league_id: string
+          revoked_at?: string | null
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          league_id?: string
+          revoked_at?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_invites_created_by_fkey"
+            columns: ["created_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "league_invites_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      league_members: {
+        Row: {
+          joined_at: string
+          league_id: string
+          role: string
+          user_id: string
+        }
+        Insert: {
+          joined_at?: string
+          league_id: string
+          role?: string
+          user_id: string
+        }
+        Update: {
+          joined_at?: string
+          league_id?: string
+          role?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_members_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "league_members_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      leagues: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          owner_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          owner_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          owner_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "leagues_owner_id_fkey"
+            columns: ["owner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_prefs: {
         Row: {
           duel_incoming: boolean
@@ -370,6 +477,83 @@ export type Database = {
           },
         ]
       }
+      rank_snapshots: {
+        Row: {
+          board: string
+          rank: number
+          taken_at: string
+          user_id: string
+        }
+        Insert: {
+          board: string
+          rank: number
+          taken_at?: string
+          user_id: string
+        }
+        Update: {
+          board?: string
+          rank?: number
+          taken_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "rank_snapshots_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      season_badges: {
+        Row: {
+          board: string
+          created_at: string
+          period: string
+          rank: number
+          user_id: string
+        }
+        Insert: {
+          board: string
+          created_at?: string
+          period: string
+          rank: number
+          user_id: string
+        }
+        Update: {
+          board?: string
+          created_at?: string
+          period?: string
+          rank?: number
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "season_badges_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      season_closures: {
+        Row: {
+          closed_at: string
+          period: string
+        }
+        Insert: {
+          closed_at?: string
+          period: string
+        }
+        Update: {
+          closed_at?: string
+          period?: string
+        }
+        Relationships: [
+        ]
+      }
       user_totals: {
         Row: {
           mode: Database["public"]["Enums"]["challenge_type"]
@@ -438,6 +622,47 @@ export type Database = {
       }
     }
     Functions: {
+      board_entries: {
+        Args: {
+          p_challenge: string
+          p_city: number
+          p_league: string
+          p_mode: Database["public"]["Enums"]["challenge_type"]
+          p_period: string
+          p_scope: string
+        }
+        Returns: {
+          reached_at: string
+          score: number
+          user_id: string
+        }[]
+      }
+      board_key: {
+        Args: {
+          p_city: number
+          p_league: string
+          p_mode: Database["public"]["Enums"]["challenge_type"]
+          p_period: string
+          p_scope: string
+        }
+        Returns: string
+      }
+      board_ranked: {
+        Args: {
+          p_challenge: string
+          p_city: number
+          p_league: string
+          p_mode: Database["public"]["Enums"]["challenge_type"]
+          p_period: string
+          p_scope: string
+        }
+        Returns: {
+          reached_at: string
+          rk: number
+          score: number
+          user_id: string
+        }[]
+      }
       check_username: {
         Args: { candidate: string }
         Returns: {
@@ -445,7 +670,102 @@ export type Database = {
           suggestions: string[]
         }[]
       }
+      close_previous_season: { Args: never; Returns: undefined }
+      close_season: { Args: { p_period: string }; Returns: undefined }
+      create_league: { Args: { p_name: string }; Returns: Json }
       current_period: { Args: never; Returns: string }
+      delete_league: { Args: { p_league: string }; Returns: undefined }
+      is_league_member: {
+        Args: { p_league: string; p_user: string }
+        Returns: boolean
+      }
+      join_league: { Args: { p_code: string }; Returns: string }
+      leaderboard: {
+        Args: {
+          p_challenge?: string
+          p_league?: string
+          p_limit?: number
+          p_mode: Database["public"]["Enums"]["challenge_type"]
+          p_period?: string
+          p_scope: string
+        }
+        Returns: {
+          avatar_path: string
+          change: number
+          games: number
+          hidden: boolean
+          is_me: boolean
+          name: string
+          rank: number
+          score: number
+          user_id: string
+        }[]
+      }
+      league_detail: { Args: { p_league: string }; Returns: Json }
+      league_invite_code: { Args: { p_league: string }; Returns: string }
+      league_invite_preview: { Args: { p_code: string }; Returns: Json }
+      leave_league: { Args: { p_league: string }; Returns: undefined }
+      my_badges: {
+        Args: never
+        Returns: {
+          board: string
+          city: string
+          period: string
+          rank: number
+        }[]
+      }
+      my_challenge_ranks: { Args: { p_challenge: string }; Returns: Json }
+      my_leagues: {
+        Args: never
+        Returns: {
+          id: string
+          members: number
+          my_rank: number
+          name: string
+          owned: boolean
+          owner_name: string
+        }[]
+      }
+      my_position: {
+        Args: {
+          p_challenge?: string
+          p_league?: string
+          p_mode: Database["public"]["Enums"]["challenge_type"]
+          p_period?: string
+          p_scope: string
+        }
+        Returns: Json
+      }
+      new_invite_code: {
+        Args: { p_league: string; p_user: string }
+        Returns: string
+      }
+      player_name: {
+        Args: { p: Database["public"]["Tables"]["profiles"]["Row"] }
+        Returns: string
+      }
+      rank_of: {
+        Args: {
+          p_challenge: string
+          p_city: number
+          p_league: string
+          p_mode: Database["public"]["Enums"]["challenge_type"]
+          p_period: string
+          p_scope: string
+          p_user: string
+        }
+        Returns: number
+      }
+      refresh_league_invite: { Args: { p_league: string }; Returns: string }
+      remove_league_member: {
+        Args: { p_league: string; p_user: string }
+        Returns: undefined
+      }
+      rename_league: {
+        Args: { p_league: string; p_name: string }
+        Returns: undefined
+      }
+      require_owner: { Args: { p_league: string }; Returns: string }
       score_shots: {
         Args: {
           c: Database["public"]["Tables"]["challenges"]["Row"]
@@ -453,6 +773,8 @@ export type Database = {
         }
         Returns: Record<string, unknown>
       }
+      season_start: { Args: never; Returns: string }
+      snapshot_ranks: { Args: never; Returns: undefined }
       start_attempt: {
         Args: { p_challenge: string; p_user: string }
         Returns: Json

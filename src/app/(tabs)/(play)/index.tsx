@@ -10,6 +10,8 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { CHALLENGES, findPlayable, TIME_ATTACKS } from '@/data/catalog';
 import { FEATURED_ID, MOCK_DUEL_INVITE, MOCK_PLAYER } from '@/data/mock-player';
 import { useBestLabel, useRecent } from '@/features/game/player-data';
+import { seasonInfo, useMyCityRank } from '@/features/rankings/rankings-service';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { startGame } from '@/features/play/start';
 import { useMe } from '@/features/profile/use-me';
 import { useSystem } from '@/features/system/system-store';
@@ -22,6 +24,9 @@ export default function PlayHome() {
   const me = useMe();
   const bestOf = useBestLabel();
   const recent = useRecent(3);
+  const cityRank = useMyCityRank(isSupabaseConfigured);
+  const season = isSupabaseConfigured ? { name: `${seasonInfo().month} sezonu`, daysLeft: seasonInfo().daysLeft } : { name: MOCK_PLAYER.season, daysLeft: MOCK_PLAYER.daysLeft };
+  const rankLabel = isSupabaseConfigured ? (cityRank != null ? ` · #${cityRank}` : '') : ` · #${MOCK_PLAYER.cityRank}`;
   const featured = findPlayable(FEATURED_ID)!;
   const online = useSystem((s) => s.online);
   const duelChallenge = findPlayable(MOCK_DUEL_INVITE.challengeId)!;
@@ -49,9 +54,9 @@ export default function PlayHome() {
       <ScrollView contentContainerStyle={styles.content}>
         <UserGreetingCard
           greeting={t('home.greeting', { name: me.firstName })}
-          city={`${me.city} · #${MOCK_PLAYER.cityRank}`}
-          daysLeft={t('home.daysLeft', { count: MOCK_PLAYER.daysLeft })}
-          season={MOCK_PLAYER.season}
+          city={`${me.city}${rankLabel}`}
+          daysLeft={t('home.daysLeft', { count: season.daysLeft })}
+          season={season.name}
           league={MOCK_PLAYER.league}
           level={MOCK_PLAYER.level}
         />
@@ -62,7 +67,7 @@ export default function PlayHome() {
           description={featured.description}
           stats={[
             [t('home.bestScore'), bestOf(featured) ?? '—'],
-            [t('home.timeLeft'), t('home.days', { count: MOCK_PLAYER.daysLeft })],
+            [t('home.timeLeft'), t('home.days', { count: season.daysLeft })],
           ]}
           playLabel={online ? t('home.play') : t('system.playTraining')}
           onPress={() => openDetail(featured.id)}

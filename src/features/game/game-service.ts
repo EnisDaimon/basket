@@ -33,6 +33,10 @@ export type SubmitResult = {
   max_score: number | null;
   personal_best: boolean;
   previous_best: number | null;
+  /** Bu sezon şehir tablosundaki (bölüm toplamı) sıran, denemeden önce ve sonra (C). */
+  city?: string | null;
+  city_rank_before?: number | null;
+  city_rank_after?: number | null;
 };
 
 type CallError = 'offline' | 'rateLimited' | 'rejected';

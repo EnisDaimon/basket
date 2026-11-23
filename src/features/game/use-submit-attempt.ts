@@ -10,6 +10,9 @@ import { usePlayer } from './player-store';
 
 export type SaveResult = SaveState | 'failed';
 
+/** B12 sıra kartı: şehir tablosunda yükseldiysen ya da ilk kez girdiysen. */
+export type RankUp = { city: string; rank: number; up?: number };
+
 const FROM_STATUS: Record<AttemptStatus, SaveResult> = {
   valid: 'saved',
   under_review: 'underReview',
@@ -27,6 +30,7 @@ export function useSubmitAttempt(a: Attempt, forced?: SaveState) {
   const [save, setSave] = useState<SaveResult>(forced ?? (a.training ? 'training' : 'saving'));
   // Sahte modda her deneme "rekor" görünür (tasarım akışı); gerçekte sunucu söyler.
   const [personalBest, setPersonalBest] = useState(!isSupabaseConfigured);
+  const [rankUp, setRankUp] = useState<RankUp>();
   const sent = useRef<string | undefined>(undefined);
 
   useEffect(() => {
@@ -61,11 +65,13 @@ export function useSubmitAttempt(a: Attempt, forced?: SaveState) {
       }
       setSave(a.training || !a.sessionId ? 'training' : FROM_STATUS[res.result.status]);
       setPersonalBest(res.result.personal_best);
+      const { city, city_rank_before: before, city_rank_after: after } = res.result;
+      if (city && after != null && (before == null || after < before)) setRankUp({ city, rank: after, up: before != null ? before - after : undefined });
       void usePlayer.getState().refresh(userId);
     })();
   }, [a, forced, userId]);
 
-  return { save, personalBest };
+  return { save, personalBest, rankUp };
 }
 
 /** Uygulama açılınca ve öne gelince bekleyen denemeleri gönderir, oyuncu verisini tazeler. Kök layout'ta bir kez. */
