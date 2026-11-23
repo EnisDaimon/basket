@@ -228,3 +228,10 @@ export function useMyBadges(enabled: boolean) {
 
 /** Davet linki: https://basket.app/l/<kod> (docs/03 §2). */
 export const inviteLink = (code: string) => `basket.app/l/${code}`;
+
+const MEDALS = ['gold', 'silver', 'bronze'] as const;
+
+/** Rozet satırı → profil kartı (E1/E2). Kapsam: şehir adı ya da Türkiye. */
+export function toBadge(b: { period: string; rank: number; city: string | null }) {
+  return { medal: MEDALS[b.rank - 1] ?? 'bronze', season: periodLabel(b.period), rank: b.rank, scope: b.city ?? 'Türkiye' };
+}

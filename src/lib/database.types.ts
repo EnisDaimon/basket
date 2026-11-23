@@ -1,5 +1,5 @@
-// Supabase tarafından üretildi (MCP generate_typescript_types, proje: Basketbol). Elle düzenleme.
-// Yeniden üretmek için: npx supabase gen types typescript --project-id woljkbvrkcihpqbsjhhn > src/lib/database.types.ts
+// Supabase CLI ile üretildi. Elle düzenleme. Yeniden üretmek için:
+//   npx supabase gen types typescript --remote > src/lib/database.types.ts
 
 export type Json =
   | string
@@ -14,6 +14,31 @@ export type Database = {
   // instead of createClient<Database, { PostgrestVersion: 'XX' }>(URL, KEY)
   __InternalSupabase: {
     PostgrestVersion: "14.18"
+  }
+  graphql_public: {
+    Tables: {
+      [_ in never]: never
+    }
+    Views: {
+      [_ in never]: never
+    }
+    Functions: {
+      graphql: {
+        Args: {
+          extensions?: Json
+          operationName?: string
+          query?: string
+          variables?: Json
+        }
+        Returns: Json
+      }
+    }
+    Enums: {
+      [_ in never]: never
+    }
+    CompositeTypes: {
+      [_ in never]: never
+    }
   }
   public: {
     Tables: {
@@ -199,6 +224,39 @@ export type Database = {
           },
         ]
       }
+      blocks: {
+        Row: {
+          blocked_id: string
+          blocker_id: string
+          created_at: string
+        }
+        Insert: {
+          blocked_id: string
+          blocker_id: string
+          created_at?: string
+        }
+        Update: {
+          blocked_id?: string
+          blocker_id?: string
+          created_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "blocks_blocked_id_fkey"
+            columns: ["blocked_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "blocks_blocker_id_fkey"
+            columns: ["blocker_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       challenges: {
         Row: {
           allowed_zones: string[] | null
@@ -275,6 +333,81 @@ export type Database = {
           name?: string
         }
         Relationships: []
+      }
+      friend_invites: {
+        Row: {
+          code: string
+          created_at: string
+          user_id: string
+        }
+        Insert: {
+          code: string
+          created_at?: string
+          user_id: string
+        }
+        Update: {
+          code?: string
+          created_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friend_invites_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      friendships: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          requested_by: string
+          status: string
+          user_high: string
+          user_low: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          requested_by: string
+          status: string
+          user_high: string
+          user_low: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          requested_by?: string
+          status?: string
+          user_high?: string
+          user_low?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "friendships_requested_by_fkey"
+            columns: ["requested_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_user_high_fkey"
+            columns: ["user_high"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "friendships_user_low_fkey"
+            columns: ["user_low"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       league_invites: {
         Row: {
@@ -506,6 +639,45 @@ export type Database = {
           },
         ]
       }
+      reports: {
+        Row: {
+          created_at: string
+          id: string
+          reason: string
+          reporter_id: string
+          target_user_id: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          reason: string
+          reporter_id: string
+          target_user_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          reason?: string
+          reporter_id?: string
+          target_user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reports_reporter_id_fkey"
+            columns: ["reporter_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reports_target_user_id_fkey"
+            columns: ["target_user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       season_badges: {
         Row: {
           board: string
@@ -551,8 +723,7 @@ export type Database = {
           closed_at?: string
           period?: string
         }
-        Relationships: [
-        ]
+        Relationships: []
       }
       user_totals: {
         Row: {
@@ -622,6 +793,9 @@ export type Database = {
       }
     }
     Functions: {
+      are_friends: { Args: { a: string; b: string }; Returns: boolean }
+      block_user: { Args: { p_username: string }; Returns: undefined }
+      blocked_between: { Args: { a: string; b: string }; Returns: boolean }
       board_entries: {
         Args: {
           p_challenge: string
@@ -663,6 +837,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      change_city: { Args: { p_city: number }; Returns: string }
       check_username: {
         Args: { candidate: string }
         Returns: {
@@ -670,11 +845,14 @@ export type Database = {
           suggestions: string[]
         }[]
       }
+      city_unlock_at: { Args: never; Returns: string }
+      cleanup_expired: { Args: never; Returns: undefined }
       close_previous_season: { Args: never; Returns: undefined }
       close_season: { Args: { p_period: string }; Returns: undefined }
       create_league: { Args: { p_name: string }; Returns: Json }
       current_period: { Args: never; Returns: string }
       delete_league: { Args: { p_league: string }; Returns: undefined }
+      delete_my_account: { Args: never; Returns: undefined }
       is_league_member: {
         Args: { p_league: string; p_user: string }
         Returns: boolean
@@ -715,6 +893,27 @@ export type Database = {
         }[]
       }
       my_challenge_ranks: { Args: { p_challenge: string }; Returns: Json }
+      my_friend_invite_code: { Args: never; Returns: string }
+      my_friend_requests: {
+        Args: never
+        Returns: {
+          city: string
+          created_at: string
+          direction: string
+          name: string
+          username: string
+        }[]
+      }
+      my_friends: {
+        Args: never
+        Returns: {
+          avatar_path: string
+          city: string
+          name: string
+          since: string
+          username: string
+        }[]
+      }
       my_leagues: {
         Args: never
         Returns: {
@@ -740,10 +939,14 @@ export type Database = {
         Args: { p_league: string; p_user: string }
         Returns: string
       }
+      pair_high: { Args: { a: string; b: string }; Returns: string }
+      pair_low: { Args: { a: string; b: string }; Returns: string }
       player_name: {
         Args: { p: Database["public"]["Tables"]["profiles"]["Row"] }
         Returns: string
       }
+      player_profile: { Args: { p_username: string }; Returns: Json }
+      purge_deleted_accounts: { Args: never; Returns: undefined }
       rank_of: {
         Args: {
           p_challenge: string
@@ -757,6 +960,8 @@ export type Database = {
         Returns: number
       }
       refresh_league_invite: { Args: { p_league: string }; Returns: string }
+      relationship: { Args: { me: string; other: string }; Returns: string }
+      remove_friendship: { Args: { p_username: string }; Returns: undefined }
       remove_league_member: {
         Args: { p_league: string; p_user: string }
         Returns: undefined
@@ -765,7 +970,17 @@ export type Database = {
         Args: { p_league: string; p_name: string }
         Returns: undefined
       }
+      report_user: {
+        Args: { p_reason: string; p_username: string }
+        Returns: undefined
+      }
       require_owner: { Args: { p_league: string }; Returns: string }
+      resolve_friend_invite: { Args: { p_code: string }; Returns: string }
+      respond_friend_request: {
+        Args: { p_accept: boolean; p_username: string }
+        Returns: string
+      }
+      restore_my_account: { Args: never; Returns: undefined }
       score_shots: {
         Args: {
           c: Database["public"]["Tables"]["challenges"]["Row"]
@@ -773,13 +988,25 @@ export type Database = {
         }
         Returns: Record<string, unknown>
       }
+      search_players: {
+        Args: { p_query: string }
+        Returns: {
+          avatar_path: string
+          city: string
+          name: string
+          relationship: string
+          username: string
+        }[]
+      }
       season_start: { Args: never; Returns: string }
+      send_friend_request: { Args: { p_username: string }; Returns: string }
       snapshot_ranks: { Args: never; Returns: undefined }
       start_attempt: {
         Args: { p_challenge: string; p_user: string }
         Returns: Json
       }
       submit_attempt: { Args: { p: Json; p_user: string }; Returns: Json }
+      visible_user: { Args: { p_username: string }; Returns: string }
     }
     Enums: {
       attempt_status: "valid" | "under_review" | "rejected" | "practice"
@@ -912,6 +1139,9 @@ export type CompositeTypes<
     : never
 
 export const Constants = {
+  graphql_public: {
+    Enums: {},
+  },
   public: {
     Enums: {
       attempt_status: ["valid", "under_review", "rejected", "practice"],

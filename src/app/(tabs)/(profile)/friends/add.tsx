@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Share, StyleSheet, View } from 'react-native';
 
@@ -11,6 +11,8 @@ import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { INVITE_LINK, SEARCHABLE } from '@/data/mock-profile';
 import { useFriends } from '@/features/friends/friend-store';
+import { inviteUrl, myInviteCode, searchPlayers, type SearchRow } from '@/features/friends/social-service';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { askNotificationsOnce } from '@/features/system/system-store';
 
 const norm = (s: string) => s.toLocaleLowerCase('tr-TR').replace(/^@/, '');
@@ -22,8 +24,37 @@ export default function AddFriend() {
   const [q, setQ] = useState('');
   const { sent, friends, send } = useFriends();
   const query = norm(q.trim());
-  // TODO(supabase): arama sunucuda; gizli profiller sorguda filtrelenir (docs/08 §6).
-  const results = query ? SEARCHABLE.filter((p) => !p.private && (norm(p.handle).includes(query) || norm(p.name).includes(query))) : [];
+  const live = isSupabaseConfigured;
+  // Sonuç hangi sorgu için geldiyse onunla saklanır; yazarken eski sonuç gösterilmez.
+  const [found, setFound] = useState<{ q: string; rows: SearchRow[] }>();
+  const remote = found?.q === query ? found.rows : undefined;
+  const [link, setLink] = useState(live ? undefined : INVITE_LINK);
+
+  // Arama sunucuda; gizli profiller ve engel ilişkisi olanlar sonuçta çıkmaz (docs/08 §6). 300 ms bekleyip arar.
+  useEffect(() => {
+    if (!live || query.length < 2) return;
+    let cancelled = false;
+    const id = setTimeout(() => {
+      void searchPlayers(query).then((r) => {
+        if (!cancelled) setFound({ q: query, rows: r.data ?? [] });
+      });
+    }, 300);
+    return () => {
+      cancelled = true;
+      clearTimeout(id);
+    };
+  }, [query, live]);
+
+  useEffect(() => {
+    if (!live) return;
+    void myInviteCode().then((r) => r.data && setLink(inviteUrl(r.data)));
+  }, [live]);
+
+  const results = live
+    ? (remote ?? []).map((p) => ({ name: p.name, handle: p.username, city: p.city }))
+    : query
+      ? SEARCHABLE.filter((p) => !p.private && (norm(p.handle).includes(query) || norm(p.name).includes(query)))
+      : [];
 
   return (
     <Screen header={<NavBar title={t('friends.addTitle')} />} contentGap={20}>
@@ -36,7 +67,7 @@ export default function AddFriend() {
         autoCorrect={false}
         helper={t('friends.searchHelper')}
       />
-      {query ? (
+      {query && (!live || remote) ? (
         <View style={styles.gap8}>
           {results.length ? (
             results.map((p) => {
@@ -54,7 +85,7 @@ export default function AddFriend() {
                       : requested
                         ? { icon: 'check', label: t('friends.requested'), color: 'state/success', onPress: () => {} }
                         : { icon: 'user-add', label: t('friends.sendRequest', { name: p.name }), color: 'text/primary', onPress: () => {
-                              send({ name: p.name, handle: p.handle });
+                              void send({ name: p.name, handle: p.handle });
                               askNotificationsOnce();
                             } }
                   }
@@ -72,7 +103,9 @@ export default function AddFriend() {
         <SectionHeader title={t('friends.otherWays')} />
         <SettingsRow icon="qr-code" label={t('friends.showQr')} onPress={() => router.push('/friends/my-qr')} />
         <SettingsRow icon="qr-scan" label={t('friends.scanQr')} onPress={() => router.push('/friends/scan')} />
-        <SettingsRow icon="share" label={t('friends.shareInvite')} chevron={false} onPress={() => void Share.share({ message: t('friends.inviteMessage', { link: INVITE_LINK }) })} />
+        <SettingsRow icon="share" label={t('friends.shareInvite')} chevron={false} onPress={() => {
+            if (link) void Share.share({ message: t('friends.inviteMessage', { link }) });
+          }} />
       </View>
     </Screen>
   );

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon/icon';
 import { Screen } from '@/components/layout/screen';
@@ -14,7 +14,9 @@ import { TextField } from '@/components/ui/text-field';
 
 import { useSession } from '@/features/auth/session-store';
 import { usePremium } from '@/features/premium/premium-store';
+import { deleteMyAccount } from '@/features/profile/profile-service';
 import { useMe } from '@/features/profile/use-me';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 /** E10 · Hesabı sil: sonuçlar, abonelik hatırlatması, kullanıcı adıyla onay. */
 export default function DeleteAccount() {
@@ -25,6 +27,18 @@ export default function DeleteAccount() {
   const [confirm, setConfirm] = useState('');
   const typed = confirm.trim().replace(/^@/, '').toLocaleLowerCase('tr-TR');
   const ok = typed === me.handle;
+  const [busy, setBusy] = useState(false);
+
+  // Hesap hemen devre dışı kalır; 30 gün içinde tekrar giriş yapılırsa geri alınabilir (docs/08 §8).
+  const remove = async () => {
+    if (isSupabaseConfigured) {
+      setBusy(true);
+      const r = await deleteMyAccount();
+      setBusy(false);
+      if (r.error) return Alert.alert(t('profile.actionFailed'));
+    }
+    await signOut();
+  };
 
   return (
     <Screen
@@ -32,8 +46,7 @@ export default function DeleteAccount() {
       contentGap={20}
       footer={
         <>
-          {/* TODO(supabase): hesap silme edge function (30 gün bekleme, docs/08 §5). */}
-          <Button label={t('settings.deleteConfirm')} leadingIcon="delete" disabled={!ok} onPress={signOut} />
+          <Button label={t('settings.deleteConfirm')} leadingIcon="delete" disabled={!ok || busy} onPress={() => void remove()} />
           <Button kind="text" label={t('settings.cancel')} onPress={() => router.back()} style={styles.self} />
         </>
       }>

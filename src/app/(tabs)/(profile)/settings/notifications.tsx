@@ -6,7 +6,7 @@ import { NavBar } from '@/components/navigation/nav-bar';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Text } from '@/components/ui/text';
 import { ToggleRow } from '@/components/ui/toggle';
-import { useSettings, type NotificationKey } from '@/features/settings/settings-store';
+import { useSettings, useSettingsLoad, type NotificationKey } from '@/features/settings/settings-store';
 
 const GROUPS: { title: string; items: { key: NotificationKey; label: string; desc?: string }[] }[] = [
   {
@@ -31,6 +31,7 @@ const GROUPS: { title: string; items: { key: NotificationKey; label: string; des
 export default function Notifications() {
   const { t } = useTranslation();
   const { notifications, setNotification } = useSettings();
+  useSettingsLoad();
   return (
     <Screen header={<NavBar title={t('settings.notificationsTitle')} />} contentGap={24}>
       <Text variant="body/m" color="text/secondary">

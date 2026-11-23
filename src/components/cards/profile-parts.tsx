@@ -11,11 +11,11 @@ import { useTheme } from '@/theme/theme-provider';
 import type { ColorToken } from '@/theme/tokens';
 
 /** Figma: Profile Header (E1, E2). */
-export function ProfileHeader({ name, handle, city, actions }: { name: string; handle: string; city: string; actions?: ReactNode }) {
+export function ProfileHeader({ name, handle, city, actions, avatarUri }: { name: string; handle: string; city: string; actions?: ReactNode; avatarUri?: string | null }) {
   return (
     <Card kind="row" style={styles.header}>
       <View style={styles.identity}>
-        <Avatar size={72} />
+        <Avatar size={72} uri={avatarUri} />
         <View style={styles.gap4}>
           <Text variant="title/l">{name}</Text>
           <Text variant="body/s" color="text/tertiary">{`@${handle}`}</Text>

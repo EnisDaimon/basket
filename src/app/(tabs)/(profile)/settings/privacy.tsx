@@ -11,12 +11,13 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { SegmentControl } from '@/components/ui/segment-control';
 import { Text } from '@/components/ui/text';
 import { ToggleRow } from '@/components/ui/toggle';
-import { useSettings } from '@/features/settings/settings-store';
+import { useSettings, useSettingsLoad } from '@/features/settings/settings-store';
 
 /** E9 · Gizlilik: profil görünürlüğü, analitik, veri indirme (KVKK). */
 export default function Privacy() {
   const { t } = useTranslation();
   const { privateProfile, setPrivate, analytics, setAnalytics } = useSettings();
+  useSettingsLoad();
   const [requested, setRequested] = useState(false);
   const points = privateProfile ? ['priv1', 'priv2', 'priv3'] : ['pub1', 'pub2', 'pub3'];
 

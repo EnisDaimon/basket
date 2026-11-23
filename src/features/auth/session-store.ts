@@ -20,6 +20,12 @@ export type Profile = {
   displayName?: string;
   photoUri?: string;
   isPremium?: boolean;
+  /** Storage yolu: avatars/<id>/avatar.webp (E). */
+  avatarPath?: string;
+  visibility?: 'public' | 'private';
+  analyticsOptOut?: boolean;
+  /** Hesap silme talebi (30 gün içinde geri alınabilir). */
+  deletedAt?: string;
 };
 
 export type ProfileError = 'usernameTaken' | 'underAge' | 'network' | 'server';
@@ -64,7 +70,17 @@ export const useSession = create<SessionState>((set, get) => ({
       // Çevrimdışı açılış: son bilinen profille devam (docs/02 §7). Hiç yoksa profil adımına düşer.
       profile = readCachedProfile(user.id);
     } else if (row) {
-      profile = { username: row.username, birthDate: row.birth_date, city: cityName(row.city_id), displayName: row.display_name ?? undefined, isPremium: row.is_premium };
+      profile = {
+        username: row.username,
+        birthDate: row.birth_date,
+        city: cityName(row.city_id),
+        displayName: row.display_name ?? undefined,
+        isPremium: row.is_premium,
+        avatarPath: row.avatar_path ?? undefined,
+        visibility: row.visibility,
+        analyticsOptOut: row.analytics_opt_out,
+        deletedAt: row.deleted_at ?? undefined,
+      };
       writeCachedProfile(user.id, profile);
     }
     const status: SessionStatus = profile ? 'signedIn' : 'needsProfile';

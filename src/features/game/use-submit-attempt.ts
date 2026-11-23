@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useSession } from '@/features/auth/session-store';
+import { useFriends } from '@/features/friends/friend-store';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
 import type { Attempt, SaveState } from './attempt-store';
@@ -80,7 +81,9 @@ export function useGameSync() {
 
   useEffect(() => {
     if (!isSupabaseConfigured || !userId) {
+      // Çıkışta önceki kullanıcının verisi ekranda kalmasın.
       usePlayer.getState().clear();
+      if (isSupabaseConfigured) useFriends.getState().clear();
       return;
     }
     const sync = async () => {

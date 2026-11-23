@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/empty-state';
 import { SectionHeader } from '@/components/ui/section-header';
 import { SegmentControl } from '@/components/ui/segment-control';
-import { useFriends } from '@/features/friends/friend-store';
+import { useFriends, useFriendsRefresh } from '@/features/friends/friend-store';
 import { useDemoEmpty } from '@/features/system/system-store';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -27,6 +27,7 @@ function Friends({ initialTab }: { initialTab: Tab }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const store = useFriends();
+  useFriendsRefresh();
   const empty = useDemoEmpty();
   const { incoming, sent, accept, decline, cancel } = store;
   const friends = empty ? [] : store.friends;
@@ -59,7 +60,7 @@ function Friends({ initialTab }: { initialTab: Tab }) {
                 name={f.name}
                 meta={`@${f.handle}`}
                 onPress={() => openPlayer(f.handle)}
-                action={{ icon: 'sword', label: `${t('profile.duel')}: ${f.name}`, color: 'text/primary', onPress: () => router.push('/duel/send') }}
+                action={{ icon: 'sword', label: `${t('profile.duel')}: ${f.name}`, color: 'text/primary', onPress: () => router.push({ pathname: '/duel/send', params: { friend: f.handle } }) }}
               />
             ))}
           </View>
@@ -75,8 +76,8 @@ function Friends({ initialTab }: { initialTab: Tab }) {
                     meta={r.meta}
                     acceptLabel={t('friends.accept', { name: r.name })}
                     declineLabel={t('friends.decline', { name: r.name })}
-                    onAccept={() => accept(r.handle)}
-                    onDecline={() => decline(r.handle)}
+                    onAccept={() => void accept(r.handle)}
+                    onDecline={() => void decline(r.handle)}
                   />
                 ))}
               </View>
@@ -89,7 +90,7 @@ function Friends({ initialTab }: { initialTab: Tab }) {
                     key={r.handle}
                     name={r.name}
                     meta={t('friends.waiting')}
-                    action={{ icon: 'close', label: t('friends.cancel', { name: r.name }), onPress: () => cancel(r.handle) }}
+                    action={{ icon: 'close', label: t('friends.cancel', { name: r.name }), onPress: () => void cancel(r.handle) }}
                   />
                 ))}
               </View>
