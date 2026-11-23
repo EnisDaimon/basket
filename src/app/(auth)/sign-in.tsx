@@ -12,6 +12,7 @@ import { Text } from '@/components/ui/text';
 import { LEGAL_LINKS } from '@/constants/links';
 import { signInWithProvider } from '@/features/auth/auth-service';
 import { useSession } from '@/features/auth/session-store';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-provider';
 
 /** A3 · Giriş seçenekleri: Apple / Google / E-posta + aydınlatma onayı (docs/08 §4.1). */
@@ -20,6 +21,7 @@ export default function SignIn() {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
   const mockNeedsProfile = useSession((s) => s.mockNeedsProfile);
+  const refresh = useSession((s) => s.refresh);
   const [consent, setConsent] = useState(false);
   const [showConsentError, setShowConsentError] = useState(false);
   const [loading, setLoading] = useState<'apple' | 'google' | null>(null);
@@ -35,12 +37,19 @@ export default function SignIn() {
     setLoading(p);
     try {
       const res = await signInWithProvider(p);
+      if (res.error === 'cancelled') return;
       if (res.error) {
         Alert.alert(t('auth.providerUnavailableTitle'), t('auth.providerUnavailable'));
         return;
       }
-      mockNeedsProfile();
-      router.replace('/profile-setup');
+      if (!isSupabaseConfigured) {
+        mockNeedsProfile();
+        router.replace('/profile-setup');
+        return;
+      }
+      // Profil yoksa A8, varsa ana ekran.
+      const status = await refresh();
+      router.replace(status === 'needsProfile' ? '/profile-setup' : '/');
     } finally {
       setLoading(null);
     }

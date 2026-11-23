@@ -124,6 +124,8 @@ export const useSession = create<SessionState>((set, get) => ({
   },
 
   signOut: async () => {
+    // Bu cihaza çıkıştan sonra bildirim gitmesin (dinamik import: döngüsel bağımlılık olmasın).
+    await (await import('@/features/notifications/push')).unregisterPushToken().catch(() => undefined);
     if (supabase) await supabase.auth.signOut();
     clearCachedProfile();
     set({ status: 'signedOut', profile: undefined, email: undefined, userId: undefined });

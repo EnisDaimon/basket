@@ -5,6 +5,7 @@ import { useSession } from '@/features/auth/session-store';
 import { useCustomChallenges } from '@/features/custom/custom-store';
 import { useDuels } from '@/features/duels/duel-store';
 import { useFriends } from '@/features/friends/friend-store';
+import { identifyPurchaser } from '@/features/premium/purchases';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
 import type { Attempt, SaveState } from './attempt-store';
@@ -93,6 +94,7 @@ export function useGameSync() {
       return;
     }
     const sync = async () => {
+      void identifyPurchaser(userId).catch(() => undefined);
       await flushPendingAttempts(userId);
       // Düello rozeti ve ana ekrandaki davet için; özel challenge tanımları düellolarla birlikte gelir.
       await Promise.all([usePlayer.getState().refresh(userId), useDuels.getState().refresh()]);

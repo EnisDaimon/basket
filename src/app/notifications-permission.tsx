@@ -7,15 +7,14 @@ import { NavBar } from '@/components/navigation/nav-bar';
 import { Button } from '@/components/ui/button';
 import { HeroIcon } from '@/components/ui/hero-icon';
 import { Text } from '@/components/ui/text';
-import { useSystem } from '@/features/system/system-store';
+import { requestNotificationPermission } from '@/features/notifications/push';
 
 /** F2 · Bildirim izni gerekçesi (sistem penceresinden önce). */
 export default function NotificationPermission() {
   const { t } = useTranslation();
-  const set = useSystem((s) => s.set);
-  const allow = () => {
-    // TODO: expo-notifications requestPermissionsAsync() + push token kaydı (Supabase).
-    set({ notificationsGranted: true });
+  // Sistem izin penceresi; verilirse cihaz token'ı sunucuya kaydedilir.
+  const allow = async () => {
+    await requestNotificationPermission();
     router.back();
   };
   return (
@@ -25,7 +24,7 @@ export default function NotificationPermission() {
       header={<NavBar backIcon="close" bare />}
       footer={
         <>
-          <Button label={t('system.notifAllow')} onPress={allow} />
+          <Button label={t('system.notifAllow')} onPress={() => void allow()} />
           <Button kind="text" label={t('system.notNow')} style={styles.center} onPress={() => router.back()} />
         </>
       }>

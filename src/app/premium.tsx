@@ -32,8 +32,11 @@ export default function Paywall() {
     try {
       await purchase(plan);
       done();
-    } catch {
-      Alert.alert(t('premium.unavailableTitle'), t('premium.unavailableBody'));
+    } catch (e) {
+      const reason = (e as Error).message;
+      if (reason === 'cancelled') return;
+      if (reason === 'failed') Alert.alert(t('premium.failedTitle'), t('premium.failedBody'));
+      else Alert.alert(t('premium.unavailableTitle'), t('premium.unavailableBody'));
     } finally {
       setBusy(false);
     }

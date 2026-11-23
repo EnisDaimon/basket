@@ -1,4 +1,7 @@
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
+import { Platform } from 'react-native';
 
 import { CITIES } from '@/data/cities';
 import { supabase } from '@/lib/supabase';
@@ -7,7 +10,7 @@ import * as mock from './mock-auth-service';
 
 // Supabase Auth (docs/02 §3.5). .env yoksa aynı imzalı sahte servise düşer.
 
-export type AuthError = mock.AuthError | 'emailNotConfirmed' | 'unavailable' | 'rateLimited';
+export type AuthError = mock.AuthError | 'emailNotConfirmed' | 'unavailable' | 'rateLimited' | 'cancelled';
 
 /**
  * Doğrulama ve sıfırlama linklerinin döneceği adres. Expo Go'da exp://…/--/auth/callback, derlemede basket://auth/callback.
@@ -26,10 +29,53 @@ function mapError(e: { message?: string; code?: string; status?: number } | null
   return 'network';
 }
 
+/**
+ * Native Apple / Google girişi → Supabase signInWithIdToken (docs/02 §3.5). Development build ister; Expo Go'da
+ * ve yapılandırma eksikken 'unavailable'. Profil yoksa oturum durumu 'needsProfile' olur (A8).
+ */
 export async function signInWithProvider(provider: 'apple' | 'google'): Promise<{ error?: AuthError; isNewUser?: boolean }> {
   if (!supabase) return mock.signInWithProvider(provider);
-  // TODO: Apple (expo-apple-authentication) ve Google (Credential Manager) native giriş development build ister.
-  return { error: 'unavailable' };
+  try {
+    return provider === 'apple' ? await signInWithApple() : await signInWithGoogle();
+  } catch (e) {
+    const code = (e as { code?: string }).code;
+    if (code === 'ERR_REQUEST_CANCELED' || code === 'SIGN_IN_CANCELLED' || code === '-5') return { error: 'cancelled' };
+    return { error: 'unavailable' };
+  }
+}
+
+async function signInWithApple(): Promise<{ error?: AuthError }> {
+  if (Platform.OS !== 'ios' || !(await AppleAuthentication.isAvailableAsync())) return { error: 'unavailable' };
+  // Ham nonce Supabase'e, SHA-256 özeti Apple'a gider; jeton başka bir girişte yeniden kullanılamaz.
+  const rawNonce = Crypto.randomUUID();
+  const hashedNonce = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, rawNonce);
+  const credential = await AppleAuthentication.signInAsync({
+    requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+    nonce: hashedNonce,
+  });
+  if (!credential.identityToken) return { error: 'unavailable' };
+  const { error } = await supabase!.auth.signInWithIdToken({ provider: 'apple', token: credential.identityToken, nonce: rawNonce });
+  if (error) return { error: mapError(error) };
+  // Apple adı yalnızca ilk girişte verir; profil kurulumunda görünen ad önerisi olarak saklanır.
+  const name = [credential.fullName?.givenName, credential.fullName?.familyName].filter(Boolean).join(' ');
+  if (name) await supabase!.auth.updateUser({ data: { full_name: name } });
+  return {};
+}
+
+async function signInWithGoogle(): Promise<{ error?: AuthError }> {
+  const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
+  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  if (!webClientId || (Platform.OS === 'ios' && !iosClientId)) return { error: 'unavailable' };
+  // Kütüphane native modül ister; yalnızca kullanılınca yüklenir (Expo Go'da açılışı bozmasın).
+  const { GoogleSignin, isSuccessResponse } = await import('@react-native-google-signin/google-signin');
+  GoogleSignin.configure({ webClientId, iosClientId });
+  if (Platform.OS === 'android') await GoogleSignin.hasPlayServices();
+  const response = await GoogleSignin.signIn();
+  if (!isSuccessResponse(response)) return { error: 'cancelled' };
+  const token = response.data.idToken;
+  if (!token) return { error: 'unavailable' };
+  const { error } = await supabase!.auth.signInWithIdToken({ provider: 'google', token });
+  return error ? { error: mapError(error) } : {};
 }
 
 export async function signUpWithEmail(email: string, password: string): Promise<{ error?: AuthError }> {

@@ -673,6 +673,8 @@
     "all": "Tümü"
   },
   "premium": {
+    "failedTitle": "Satın alma tamamlanamadı",
+    "failedBody": "Ödeme alınmadı. Biraz sonra tekrar dene.",
     "unavailableTitle": "Satın alma henüz hazır değil",
     "unavailableBody": "Abonelik, uygulamanın mağaza sürümüyle gelecek.",
     "close": "Kapat",

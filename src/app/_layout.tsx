@@ -14,6 +14,7 @@ import { useEffect } from 'react';
 
 import { useSession } from '@/features/auth/session-store';
 import { useGameSync } from '@/features/game/use-submit-attempt';
+import { usePushNotifications } from '@/features/notifications/push';
 import { useAccountRestorePrompt } from '@/features/profile/profile-service';
 import { ErrorView, ForceUpdate } from '@/features/system/system-screens';
 import { useSystem } from '@/features/system/system-store';
@@ -29,6 +30,7 @@ function RootStack() {
   const updateRequired = useSystem((s) => s.updateRequired);
   useGameSync();
   useAccountRestorePrompt();
+  usePushNotifications();
   // F6: desteklenmeyen sürümde uygulamanın tamamı kapanır.
   if (updateRequired) return <ForceUpdate />;
   return (

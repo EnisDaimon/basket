@@ -512,6 +512,49 @@ export type Database = {
           },
         ]
       }
+      league_friend_invites: {
+        Row: {
+          created_at: string
+          invited_by: string
+          league_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          invited_by: string
+          league_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          invited_by?: string
+          league_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "league_friend_invites_invited_by_fkey"
+            columns: ["invited_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "league_friend_invites_league_id_fkey"
+            columns: ["league_id"]
+            isOneToOne: false
+            referencedRelation: "leagues"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "league_friend_invites_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       league_invites: {
         Row: {
           code: string
@@ -619,6 +662,50 @@ export type Database = {
           },
         ]
       }
+      notification_log: {
+        Row: {
+          body: string
+          created_at: string
+          id: number
+          kind: string
+          request_id: number | null
+          sent_to: number
+          title: string
+          url: string | null
+          user_id: string
+        }
+        Insert: {
+          body: string
+          created_at?: string
+          id?: never
+          kind: string
+          request_id?: number | null
+          sent_to?: number
+          title: string
+          url?: string | null
+          user_id: string
+        }
+        Update: {
+          body?: string
+          created_at?: string
+          id?: never
+          kind?: string
+          request_id?: number | null
+          sent_to?: number
+          title?: string
+          url?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "notification_log_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       notification_prefs: {
         Row: {
           duel_incoming: boolean
@@ -709,6 +796,35 @@ export type Database = {
             columns: ["city_id"]
             isOneToOne: false
             referencedRelation: "cities"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      push_tokens: {
+        Row: {
+          platform: string
+          token: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          platform: string
+          token: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          platform?: string
+          token?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "push_tokens_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -948,6 +1064,10 @@ export type Database = {
         Args: { p_challenge: string; p_user: string }
         Returns: boolean
       }
+      cancel_league_friend_invite: {
+        Args: { p_league: string; p_username: string }
+        Returns: undefined
+      }
       change_city: { Args: { p_city: number }; Returns: string }
       check_username: {
         Args: { candidate: string }
@@ -977,6 +1097,10 @@ export type Database = {
         Returns: boolean
       }
       incoming_duel_count: { Args: never; Returns: number }
+      invite_friend_to_league: {
+        Args: { p_league: string; p_username: string }
+        Returns: undefined
+      }
       is_league_member: {
         Args: { p_league: string; p_user: string }
         Returns: boolean
@@ -1004,6 +1128,15 @@ export type Database = {
         }[]
       }
       league_detail: { Args: { p_league: string }; Returns: Json }
+      league_invite_candidates: {
+        Args: { p_league: string }
+        Returns: {
+          invited: boolean
+          invited_at: string
+          name: string
+          username: string
+        }[]
+      }
       league_invite_code: { Args: { p_league: string }; Returns: string }
       league_invite_preview: { Args: { p_code: string }; Returns: Json }
       leave_league: { Args: { p_league: string }; Returns: undefined }
@@ -1080,6 +1213,16 @@ export type Database = {
         Args: { p_league: string; p_user: string }
         Returns: string
       }
+      notify: {
+        Args: {
+          p_body: string
+          p_kind: string
+          p_title: string
+          p_url?: string
+          p_user: string
+        }
+        Returns: undefined
+      }
       pair_high: { Args: { a: string; b: string }; Returns: string }
       pair_low: { Args: { a: string; b: string }; Returns: string }
       player_name: {
@@ -1101,6 +1244,10 @@ export type Database = {
         Returns: number
       }
       refresh_league_invite: { Args: { p_league: string }; Returns: string }
+      register_push_token: {
+        Args: { p_platform: string; p_token: string }
+        Returns: undefined
+      }
       relationship: { Args: { me: string; other: string }; Returns: string }
       remove_friendship: { Args: { p_username: string }; Returns: undefined }
       remove_league_member: {
@@ -1151,6 +1298,7 @@ export type Database = {
         Returns: Json
       }
       submit_attempt: { Args: { p: Json; p_user: string }; Returns: Json }
+      unregister_push_token: { Args: { p_token: string }; Returns: undefined }
       visible_user: { Args: { p_username: string }; Returns: string }
     }
     Enums: {
