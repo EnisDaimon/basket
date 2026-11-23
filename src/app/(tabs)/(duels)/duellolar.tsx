@@ -9,7 +9,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { Button } from '@/components/ui/button';
 import { SegmentControl } from '@/components/ui/segment-control';
 import { findAnyPlayable } from '@/features/custom/custom-store';
-import { useDuels } from '@/features/duels/duel-store';
+import { useDuels, useDuelsRefresh } from '@/features/duels/duel-store';
 import { duelTime, playableIcon } from '@/features/duels/format';
 import { requirePremium } from '@/features/premium/premium-store';
 import { useDemoEmpty } from '@/features/system/system-store';
@@ -28,6 +28,7 @@ function Duels({ initialTab }: { initialTab?: Tab }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { duels, accept, decline } = useDuels();
+  useDuelsRefresh();
   const empty = useDemoEmpty();
   const visible = empty ? [] : duels;
   const counts = { incoming: visible.filter((d) => d.state === 'incoming').length, active: visible.filter((d) => d.state === 'active').length };
@@ -59,27 +60,28 @@ function Duels({ initialTab }: { initialTab?: Tab }) {
           const p = findAnyPlayable(d.playableId);
           if (!p) return null;
           const { icon, tone } = playableIcon(p);
-          const meta = d.state === 'active' && d.myBest ? `${t('duels.participants', { count: d.participants.length })} · ${t('duels.yourBest')} ${d.myBest}` : t('duels.participants', { count: d.participants.length });
+          const count = d.participantCount ?? d.participants.length;
+          const meta = d.state === 'active' && d.myBest ? `${t('duels.participants', { count })} · ${t('duels.yourBest')} ${d.myBest}` : t('duels.participants', { count });
           return (
             <DuelCard
               key={d.id}
               kind={d.state}
-              eyebrow={d.state === 'incoming' ? t('duels.challenged', { name: d.from }) : d.state === 'active' ? t('duels.active') : d.myRank === 1 ? t('duels.won') : t('duels.finished')}
+              eyebrow={d.state === 'incoming' ? t('duels.challenged', { name: d.from }) : d.state === 'active' ? t('duels.active') : (d.won ?? d.myRank === 1) ? t('duels.won') : t('duels.finished')}
               time={duelTime(d, t)}
               title={p.name}
               meta={meta}
               icon={icon}
               tone={tone}
               rightLabel={d.state === 'finished' ? t('duels.result') : t('duels.yourRank')}
-              rightValue={d.state === 'incoming' ? undefined : d.state === 'finished' ? `${d.myRank}.` : `#${d.myRank}`}
+              rightValue={d.state === 'incoming' ? undefined : d.myRank == null ? '—' : d.state === 'finished' ? `${d.myRank}.` : `#${d.myRank}`}
               onPress={() => open(d.id)}
               acceptLabel={t('duels.accept')}
               declineLabel={t('duels.decline')}
-              onAccept={() => {
-                accept(d.id);
+              onAccept={async () => {
+                await accept(d.id);
                 open(d.id);
               }}
-              onDecline={() => decline(d.id)}
+              onDecline={() => void decline(d.id)}
             />
           );
         })}

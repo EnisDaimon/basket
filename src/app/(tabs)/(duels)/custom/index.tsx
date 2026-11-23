@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { useTranslation } from 'react-i18next';
 import { FlatList, Pressable, StyleSheet, View } from 'react-native';
 
@@ -19,6 +20,11 @@ export default function MyCustom() {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const items = useCustomChallenges((s) => s.items);
+  useFocusEffect(
+    useCallback(() => {
+      void useCustomChallenges.getState().refresh();
+    }, []),
+  );
 
   return (
     <View style={[styles.flex, { backgroundColor: colors['surface/base'] }]}>

@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { CourtMap, type ZoneState } from '@/components/court/court-map';
 import { Icon } from '@/components/icon/icon';
@@ -22,6 +22,7 @@ import { ToggleRow } from '@/components/ui/toggle';
 import type { Playable, Step } from '@/data/catalog';
 import { ZONES, zoneLabel, type ZoneCode } from '@/data/zones';
 import { useCustomChallenges } from '@/features/custom/custom-store';
+import { autoDifficulty } from '@/features/custom/difficulty';
 import { useTheme } from '@/theme/theme-provider';
 
 // Seçenekler (docs/07 §5.5).
@@ -44,6 +45,7 @@ export default function CustomBuilder() {
   const [noRepeat, setNoRepeat] = useState(false);
   const [name, setName] = useState('');
   const [submitted, setSubmitted] = useState(false);
+  const [saving, setSaving] = useState(false);
 
   const total = steps.reduce((n, s) => n + s.shots, 0);
   const max = steps.reduce((n, s) => n + s.shots * ZONES[s.zone].value, 0);
@@ -61,21 +63,27 @@ export default function CustomBuilder() {
     name: !name.trim() ? t('custom.needName') : undefined,
   };
 
-  const save = () => {
+  const draft: Playable =
+    type === 'shots'
+      ? { id: 'ozel-taslak', type: 'CHALLENGE', name: name.trim(), description: steps.map((s) => zoneLabel(s.zone)).join(', '), difficulty: 'ORTA', steps, timeLimitSec: Number(limit) || undefined }
+      : { id: 'ozel-taslak', type: 'ZAMANA_KARSI', name: name.trim(), description: `${duration} sn`, difficulty: 'ORTA', durationSec: duration, allowedZones: zones, noRepeatZone: noRepeat };
+  // Zorluk docs/07 §6'ya göre otomatik (sunucu da aynı kuralla hesaplar).
+  const difficulty = (type === 'shots' ? steps.length : zones.length) ? autoDifficulty(draft) : undefined;
+
+  const save = async () => {
     setSubmitted(true);
-    if (errors.content || errors.name) return;
-    const id = `ozel-${Date.now()}`;
-    // TODO(karar): Zorluk otomatik hesaplanacak; kural dokümanlarda tanımlı değil. Şimdilik ORTA.
-    const p: Playable =
-      type === 'shots'
-        ? { id, type: 'CHALLENGE', name: name.trim(), description: steps.map((s) => zoneLabel(s.zone)).join(', '), difficulty: 'ORTA', steps, timeLimitSec: Number(limit) || undefined }
-        : { id, type: 'ZAMANA_KARSI', name: name.trim(), description: `${duration} sn`, difficulty: 'ORTA', durationSec: duration, allowedZones: zones, noRepeatZone: noRepeat };
-    add(p);
-    router.replace('/custom');
+    if (errors.content || errors.name || saving) return;
+    setSaving(true);
+    // Sahte modda yerel id; gerçekte sunucu "c-…" id'si verir.
+    const r = await add({ ...draft, id: `ozel-${Date.now()}`, difficulty: difficulty ?? 'ORTA' });
+    setSaving(false);
+    if (r.id) router.replace('/custom');
+    else if (r.error === 'premiumRequired') router.replace({ pathname: '/premium', params: { reason: 'custom', next: '/custom/new' } });
+    else Alert.alert(t('profile.actionFailed'), r.error === 'rateLimited' ? t('auth.rateLimited') : undefined);
   };
 
   return (
-    <Screen header={<NavBar title={t('custom.title')} />} footer={<Button label={t('custom.save')} onPress={save} />} contentGap={20}>
+    <Screen header={<NavBar title={t('custom.title')} />} footer={<Button label={t('custom.save')} disabled={saving} onPress={() => void save()} />} contentGap={20}>
       <Tag kind="brand" icon="crown" label={t('rankings.premium')} />
       <SegmentControl
         value={type}
@@ -166,14 +174,14 @@ export default function CustomBuilder() {
           {type === 'shots' ? (
             <>
               <StatBox label={t('custom.maxScore')} value={String(max)} />
-              <StatBox label={t('custom.difficulty')} value={t('custom.difficultyTbd')} />
+              <StatBox label={t('custom.difficulty')} value={difficulty ? t(`common.difficulty.${difficulty}`) : '—'} />
               <StatBox label={t('custom.shots')} value={String(total)} />
             </>
           ) : (
             <>
               <StatBox label={t('custom.duration')} value={t('custom.seconds', { count: duration })} />
               <StatBox label={t('custom.zones')} value={String(zones.length)} />
-              <StatBox label={t('custom.difficulty')} value={t('custom.difficultyTbd')} />
+              <StatBox label={t('custom.difficulty')} value={difficulty ? t(`common.difficulty.${difficulty}`) : '—'} />
             </>
           )}
         </View>

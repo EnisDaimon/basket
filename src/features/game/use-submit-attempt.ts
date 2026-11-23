@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { AppState } from 'react-native';
 
 import { useSession } from '@/features/auth/session-store';
+import { useCustomChallenges } from '@/features/custom/custom-store';
+import { useDuels } from '@/features/duels/duel-store';
 import { useFriends } from '@/features/friends/friend-store';
 import { isSupabaseConfigured } from '@/lib/supabase';
 
@@ -83,12 +85,17 @@ export function useGameSync() {
     if (!isSupabaseConfigured || !userId) {
       // Çıkışta önceki kullanıcının verisi ekranda kalmasın.
       usePlayer.getState().clear();
-      if (isSupabaseConfigured) useFriends.getState().clear();
+      if (isSupabaseConfigured) {
+        useFriends.getState().clear();
+        useDuels.getState().clear();
+        useCustomChallenges.getState().clear();
+      }
       return;
     }
     const sync = async () => {
       await flushPendingAttempts(userId);
-      await usePlayer.getState().refresh(userId);
+      // Düello rozeti ve ana ekrandaki davet için; özel challenge tanımları düellolarla birlikte gelir.
+      await Promise.all([usePlayer.getState().refresh(userId), useDuels.getState().refresh()]);
     };
     void sync();
     const sub = AppState.addEventListener('change', (s) => {

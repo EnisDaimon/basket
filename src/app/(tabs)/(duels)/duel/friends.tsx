@@ -1,7 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { Alert, ScrollView, StyleSheet, View } from 'react-native';
 
 import { MemberRow } from '@/components/cards/list-rows';
 import { NavBar } from '@/components/navigation/nav-bar';
@@ -11,29 +11,41 @@ import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { DUEL_DAYS, DUEL_FRIENDS, MAX_DUEL_FRIENDS } from '@/data/mock-duels';
 import { findAnyPlayable } from '@/features/custom/custom-store';
-import { askNotificationsOnce } from '@/features/system/system-store';
 import { useDuels } from '@/features/duels/duel-store';
+import { useFriends, useFriendsRefresh } from '@/features/friends/friend-store';
+import { askNotificationsOnce } from '@/features/system/system-store';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-provider';
 
-/** D2 · Düello gönder, 2/2: arkadaş seç (en fazla 10) → gönder → D3. */
+/** D2 · Düello gönder, 2/2: arkadaş seç (en fazla 10) → gönder → D3. ?friend= ile ön seçili gelir. */
 export default function SendDuelFriends() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const { challenge = '' } = useLocalSearchParams<{ challenge: string }>();
+  const { challenge = '', friend } = useLocalSearchParams<{ challenge: string; friend?: string }>();
   const p = findAnyPlayable(challenge);
   const create = useDuels((s) => s.create);
+  const myFriends = useFriends((s) => s.friends);
+  useFriendsRefresh();
   const [q, setQ] = useState('');
-  const [picked, setPicked] = useState<string[]>([]);
+  const [picked, setPicked] = useState<string[]>(friend ? [friend] : []);
+  const [sending, setSending] = useState(false);
   if (!p) return <Redirect href="/duellolar" />;
 
+  // Alıcılar yalnızca arkadaş listesinden (docs/07 §5.1). Seçim kullanıcı adıyla.
+  const friends = isSupabaseConfigured ? myFriends.map((f) => ({ name: f.name, handle: f.handle })) : DUEL_FRIENDS.map((f) => ({ name: f.name, handle: f.handle.slice(1) }));
   const full = picked.length >= MAX_DUEL_FRIENDS;
-  const list = DUEL_FRIENDS.filter((f) => !q || `${f.name} ${f.handle}`.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')));
-  const toggle = (name: string) => setPicked((s) => (s.includes(name) ? s.filter((x) => x !== name) : full ? s : [...s, name]));
+  const list = friends.filter((f) => !q || `${f.name} ${f.handle}`.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')));
+  const toggle = (handle: string) => setPicked((s) => (s.includes(handle) ? s.filter((x) => x !== handle) : full ? s : [...s, handle]));
 
-  const send = () => {
-    const id = create(p.id, picked);
+  const send = async () => {
+    setSending(true);
+    // Sahte mod ad listesiyle çalışır.
+    const recipients = isSupabaseConfigured ? picked : friends.filter((f) => picked.includes(f.handle)).map((f) => f.name);
+    const r = await create(p.id, recipients);
+    setSending(false);
+    if (!r.id) return Alert.alert(t('duels.sendFailed'), r.error === 'rateLimited' ? t('auth.rateLimited') : undefined);
     router.dismissTo('/duellolar');
-    router.push({ pathname: '/duel/[id]', params: { id } });
+    router.push({ pathname: '/duel/[id]', params: { id: r.id } });
     askNotificationsOnce();
   };
 
@@ -47,26 +59,37 @@ export default function SendDuelFriends() {
             {t('duels.openFor', { count: DUEL_DAYS })}
           </Text>
         </View>
-        <TextField label={t('duels.search')} leadingIcon="search" placeholder={t('duels.searchPlaceholder')} value={q} onChangeText={setQ} autoCapitalize="none" />
-        <Text variant="label/s" color={full ? 'game/invalid' : 'text/secondary'} accessibilityLiveRegion="polite">
-          {full ? t('duels.maxReached', { max: MAX_DUEL_FRIENDS }) : t('duels.selected', { count: picked.length, max: MAX_DUEL_FRIENDS })}
-        </Text>
+        {friends.length ? (
+          <>
+            <TextField label={t('duels.search')} leadingIcon="search" placeholder={t('duels.searchPlaceholder')} value={q} onChangeText={setQ} autoCapitalize="none" />
+            <Text variant="label/s" color={full ? 'game/invalid' : 'text/secondary'} accessibilityLiveRegion="polite">
+              {full ? t('duels.maxReached', { max: MAX_DUEL_FRIENDS }) : t('duels.selected', { count: picked.length, max: MAX_DUEL_FRIENDS })}
+            </Text>
+          </>
+        ) : (
+          <>
+            <Text variant="body/m" color="text/secondary">
+              {t('duels.noFriends')}
+            </Text>
+            <Button kind="outline" label={t('friends.addTitle')} leadingIcon="user-add" onPress={() => router.push('/friends/add')} />
+          </>
+        )}
         <View style={styles.list}>
           {list.map((f) => {
-            const sel = picked.includes(f.name);
+            const sel = picked.includes(f.handle);
             return (
               <MemberRow
-                key={f.name}
+                key={f.handle}
                 name={f.name}
-                meta={f.handle}
-                action={{ icon: sel ? 'check-circle' : 'circle', label: t('duels.select', { name: f.name }), color: sel ? 'brand/primary' : 'text/disabled', onPress: () => toggle(f.name) }}
+                meta={`@${f.handle}`}
+                action={{ icon: sel ? 'check-circle' : 'circle', label: t('duels.select', { name: f.name }), color: sel ? 'brand/primary' : 'text/disabled', onPress: () => toggle(f.handle) }}
               />
             );
           })}
         </View>
       </ScrollView>
       <View style={[styles.actions, { backgroundColor: colors['surface/raised'], borderTopColor: colors['border/subtle'] }]}>
-        <Button label={t('duels.sendTo', { count: picked.length })} leadingIcon="send" disabled={!picked.length} onPress={send} />
+        <Button label={t('duels.sendTo', { count: picked.length })} leadingIcon="send" disabled={!picked.length || sending} onPress={() => void send()} />
       </View>
     </View>
   );

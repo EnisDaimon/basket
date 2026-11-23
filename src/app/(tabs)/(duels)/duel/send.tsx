@@ -23,7 +23,7 @@ type Source = 'catalog' | 'time' | 'custom';
 export default function SendDuelPick() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const params = useLocalSearchParams<{ challenge?: string }>();
+  const params = useLocalSearchParams<{ challenge?: string; friend?: string }>();
   const custom = useCustomChallenges((s) => s.items);
   const [source, setSource] = useState<Source>('catalog');
   const [selected, setSelected] = useState<string | undefined>(params.challenge);
@@ -72,7 +72,7 @@ export default function SendDuelPick() {
         }}
       />
       <View style={[styles.actions, { backgroundColor: colors['surface/raised'], borderTopColor: colors['border/subtle'] }]}>
-        <Button label={t('duels.next')} disabled={!selected} onPress={() => selected && router.push({ pathname: '/duel/friends', params: { challenge: selected } })} />
+        <Button label={t('duels.next')} disabled={!selected} onPress={() => selected && router.push({ pathname: '/duel/friends', params: params.friend ? { challenge: selected, friend: params.friend } : { challenge: selected } })} />
       </View>
     </View>
   );

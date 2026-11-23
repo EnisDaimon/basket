@@ -258,6 +258,11 @@
     "friendsSoon": "Arkadaş listesinden davet, arkadaşlık sistemiyle birlikte gelecek. Şimdilik linki ya da QR kodu paylaş."
   },
   "duels": {
+    "deletedUser": "Silinmiş kullanıcı",
+    "sendFailed": "Düello gönderilemedi.",
+    "noFriends": "Düello göndermek için önce arkadaş ekle.",
+    "loadFailed": "Düello yüklenemedi.",
+
     "title": "Düellolar",
     "tabIncoming": "Gelen · {{count}}",
     "tabActive": "Aktif · {{count}}",

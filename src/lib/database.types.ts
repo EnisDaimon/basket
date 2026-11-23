@@ -334,6 +334,109 @@ export type Database = {
         }
         Relationships: []
       }
+      duel_participants: {
+        Row: {
+          accepted_at: string | null
+          attempts: number
+          best_at: string | null
+          best_score: number | null
+          duel_id: string
+          invited_at: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          attempts?: number
+          best_at?: string | null
+          best_score?: number | null
+          duel_id: string
+          invited_at?: string
+          status: string
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          attempts?: number
+          best_at?: string | null
+          best_score?: number | null
+          duel_id?: string
+          invited_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duel_participants_duel_id_fkey"
+            columns: ["duel_id"]
+            isOneToOne: false
+            referencedRelation: "duels"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duel_participants_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      duels: {
+        Row: {
+          challenge_id: string
+          created_at: string
+          creator_id: string
+          ends_at: string
+          finished_at: string | null
+          id: string
+          status: string
+          winner_id: string | null
+        }
+        Insert: {
+          challenge_id: string
+          created_at?: string
+          creator_id: string
+          ends_at?: string
+          finished_at?: string | null
+          id?: string
+          status?: string
+          winner_id?: string | null
+        }
+        Update: {
+          challenge_id?: string
+          created_at?: string
+          creator_id?: string
+          ends_at?: string
+          finished_at?: string | null
+          id?: string
+          status?: string
+          winner_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "duels_challenge_id_fkey"
+            columns: ["challenge_id"]
+            isOneToOne: false
+            referencedRelation: "challenges"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duels_creator_id_fkey"
+            columns: ["creator_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "duels_winner_id_fkey"
+            columns: ["winner_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       friend_invites: {
         Row: {
           code: string
@@ -794,6 +897,10 @@ export type Database = {
     }
     Functions: {
       are_friends: { Args: { a: string; b: string }; Returns: boolean }
+      auto_difficulty: {
+        Args: { c: Database["public"]["Tables"]["challenges"]["Row"] }
+        Returns: Database["public"]["Enums"]["difficulty"]
+      }
       block_user: { Args: { p_username: string }; Returns: undefined }
       blocked_between: { Args: { a: string; b: string }; Returns: boolean }
       board_entries: {
@@ -837,6 +944,10 @@ export type Database = {
           user_id: string
         }[]
       }
+      can_play: {
+        Args: { p_challenge: string; p_user: string }
+        Returns: boolean
+      }
       change_city: { Args: { p_city: number }; Returns: string }
       check_username: {
         Args: { candidate: string }
@@ -849,10 +960,23 @@ export type Database = {
       cleanup_expired: { Args: never; Returns: undefined }
       close_previous_season: { Args: never; Returns: undefined }
       close_season: { Args: { p_period: string }; Returns: undefined }
+      create_custom_challenge: { Args: { p: Json }; Returns: string }
+      create_duel: {
+        Args: { p_challenge: string; p_usernames: string[] }
+        Returns: string
+      }
       create_league: { Args: { p_name: string }; Returns: Json }
       current_period: { Args: never; Returns: string }
       delete_league: { Args: { p_league: string }; Returns: undefined }
       delete_my_account: { Args: never; Returns: undefined }
+      duel_detail: { Args: { p_duel: string }; Returns: Json }
+      duel_rank: { Args: { p_duel: string; p_user: string }; Returns: number }
+      finish_duels: { Args: never; Returns: number }
+      in_challenge_duel: {
+        Args: { p_challenge: string; p_user: string }
+        Returns: boolean
+      }
+      incoming_duel_count: { Args: never; Returns: number }
       is_league_member: {
         Args: { p_league: string; p_user: string }
         Returns: boolean
@@ -893,6 +1017,23 @@ export type Database = {
         }[]
       }
       my_challenge_ranks: { Args: { p_challenge: string }; Returns: Json }
+      my_duels: {
+        Args: never
+        Returns: {
+          challenge_id: string
+          ends_at: string
+          finished_at: string
+          from_name: string
+          id: string
+          my_attempts: number
+          my_best: number
+          my_rank: number
+          participants: number
+          state: string
+          winner_name: string
+          won: boolean
+        }[]
+      }
       my_friend_invite_code: { Args: never; Returns: string }
       my_friend_requests: {
         Args: never
@@ -976,6 +1117,10 @@ export type Database = {
       }
       require_owner: { Args: { p_league: string }; Returns: string }
       resolve_friend_invite: { Args: { p_code: string }; Returns: string }
+      respond_duel: {
+        Args: { p_accept: boolean; p_duel: string }
+        Returns: undefined
+      }
       respond_friend_request: {
         Args: { p_accept: boolean; p_username: string }
         Returns: string

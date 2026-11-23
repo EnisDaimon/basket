@@ -8,7 +8,9 @@ import { Icon } from '@/components/icon/icon';
 import { TopBar } from '@/components/navigation/top-bar';
 import { SectionHeader } from '@/components/ui/section-header';
 import { CHALLENGES, findPlayable, TIME_ATTACKS } from '@/data/catalog';
-import { FEATURED_ID, MOCK_DUEL_INVITE, MOCK_PLAYER } from '@/data/mock-player';
+import { FEATURED_ID, MOCK_PLAYER } from '@/data/mock-player';
+import { findAnyPlayable } from '@/features/custom/custom-store';
+import { useDuels } from '@/features/duels/duel-store';
 import { useBestLabel, useRecent } from '@/features/game/player-data';
 import { seasonInfo, useMyCityRank } from '@/features/rankings/rankings-service';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -29,7 +31,9 @@ export default function PlayHome() {
   const rankLabel = isSupabaseConfigured ? (cityRank != null ? ` · #${cityRank}` : '') : ` · #${MOCK_PLAYER.cityRank}`;
   const featured = findPlayable(FEATURED_ID)!;
   const online = useSystem((s) => s.online);
-  const duelChallenge = findPlayable(MOCK_DUEL_INVITE.challengeId)!;
+  // Yanıt bekleyen ilk düello (sahte modda Figma örneği "Mert").
+  const invite = useDuels((s) => s.duels.find((d) => d.state === 'incoming'));
+  const inviteChallenge = invite && findAnyPlayable(invite.playableId);
   const openDetail = (id: string) => router.push({ pathname: '/challenge/[id]', params: { id } });
 
   return (
@@ -93,14 +97,16 @@ export default function PlayHome() {
             onPress={() => router.push('/time-attack')}
           />
         </View>
-        <DuelBanner
-          eyebrow={t('home.duelEyebrow')}
-          title={t('home.duelTitle', { name: MOCK_DUEL_INVITE.from })}
-          meta={`${duelChallenge.name} · ${t('home.daysLeft', { count: MOCK_DUEL_INVITE.daysLeft })}`}
-          accept={t('home.accept')}
-          onAccept={() => router.push({ pathname: '/duel/[id]', params: { id: 'd1' } })}
-          onPress={() => router.push({ pathname: '/duel/[id]', params: { id: 'd1' } })}
-        />
+        {invite && inviteChallenge ? (
+          <DuelBanner
+            eyebrow={t('home.duelEyebrow')}
+            title={t('home.duelTitle', { name: invite.from.split(' ')[0] })}
+            meta={`${inviteChallenge.name} · ${t('home.daysLeft', { count: invite.daysLeft ?? 0 })}`}
+            accept={t('home.accept')}
+            onAccept={() => router.push({ pathname: '/duel/[id]', params: { id: invite.id } })}
+            onPress={() => router.push({ pathname: '/duel/[id]', params: { id: invite.id } })}
+          />
+        ) : null}
         <PromoBanner eyebrow={t('home.promoEyebrow')} title={t('home.promoTitle')} />
         {recent.length ? (
           <View style={styles.recent}>
