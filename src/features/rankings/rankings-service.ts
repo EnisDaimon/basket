@@ -1,7 +1,8 @@
 import { useFocusEffect } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import type { Entry, Mode, Period, Scope } from '@/data/mock-rankings';
+import { useLeagueTick } from '@/features/realtime/live-store';
 import { supabase } from '@/lib/supabase';
 
 // Sıralama ve lig verisi (docs/02 §5–§6). Hepsi yetkili RPC'ler; tablolara doğrudan erişim yok.
@@ -78,14 +79,21 @@ export async function fetchBoard(q: BoardQuery, names: { me: string; hidden: str
 /** Tablo kancası: seçiciler değişince ve ekran odaklanınca yeniden yükler. */
 export function useBoard(q: BoardQuery, names: { me: string; hidden: string }, enabled = true) {
   const [state, setState] = useState<{ board?: Board; error?: RankError; loading: boolean }>({ loading: enabled });
-  const key = `${q.scope}|${q.mode}|${q.period}|${q.view}|${q.leagueId ?? ''}`;
+  // Lig tablosu realtime sinyaliyle de yenilenir (h_realtime).
+  const tick = useLeagueTick();
+  const base = `${q.scope}|${q.mode}|${q.period}|${q.view}|${q.leagueId ?? ''}`;
+  const key = `${base}|${q.scope === 'league' ? tick : 0}`;
+  // Seçici değişince yükleniyor göstergesi; aynı tablonun sessiz tazelenmesinde (sinyal, odak) eski tablo ekranda kalır.
+  const shown = useRef<string | undefined>(undefined);
 
   const load = useCallback(() => {
     if (!enabled) return () => {};
     let cancelled = false;
-    setState((s) => ({ ...s, loading: true }));
+    if (shown.current !== base) setState((s) => ({ ...s, loading: true }));
     void fetchBoard(q, names).then((res) => {
-      if (!cancelled) setState({ ...res, loading: false });
+      if (cancelled) return;
+      shown.current = base;
+      setState({ ...res, loading: false });
     });
     return () => {
       cancelled = true;
@@ -141,6 +149,7 @@ export type InvitePreview = { valid: false } | { valid: true; leagueId: string; 
 
 export function useMyLeagues(enabled: boolean) {
   const [state, setState] = useState<{ leagues?: LeagueSummary[]; error?: RankError }>({});
+  const tick = useLeagueTick();
   useFocusEffect(
     useCallback(() => {
       if (!enabled || !supabase) return;
@@ -155,7 +164,9 @@ export function useMyLeagues(enabled: boolean) {
       return () => {
         cancelled = true;
       };
-    }, [enabled]),
+      // tick: realtime sinyaliyle yeniden yükleme.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+    }, [enabled, tick]),
   );
   return state;
 }
@@ -163,6 +174,7 @@ export function useMyLeagues(enabled: boolean) {
 export function useLeague(id: string, enabled: boolean) {
   const [state, setState] = useState<{ league?: LeagueDetail; error?: RankError; loading: boolean }>({ loading: enabled });
   const [version, setVersion] = useState(0);
+  const tick = useLeagueTick();
   useFocusEffect(
     useCallback(() => {
       if (!enabled || !supabase) return;
@@ -181,7 +193,7 @@ export function useLeague(id: string, enabled: boolean) {
       };
       // version: reload() ile yeniden yükleme tetikleyicisi.
       // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [id, enabled, version]),
+    }, [id, enabled, version, tick]),
   );
   return { ...state, reload: () => setVersion((v) => v + 1) };
 }

@@ -17,6 +17,7 @@ import type { Duel } from '@/data/mock-duels';
 import { findAnyPlayable } from '@/features/custom/custom-store';
 import { useDuels } from '@/features/duels/duel-store';
 import { duelTime } from '@/features/duels/format';
+import { useDuelTick } from '@/features/realtime/live-store';
 import { mmss } from '@/features/play/format';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-provider';
@@ -29,6 +30,8 @@ export default function DuelDetailRoute() {
   // Sahte modda store'daki kayıt; gerçekte katılımcılar ve anlık en iyi skorlar her odaklanmada sunucudan.
   const mockDuel = useDuels((s) => s.duels.find((d) => d.id === id));
   const [duel, setDuel] = useState<Duel | null>();
+  // Rakip skor yapınca / kabul edince / düello bitince sunucu sinyali (h_realtime).
+  const tick = useDuelTick(id);
   const reload = useCallback(() => {
     let cancelled = false;
     void loadDetail(id).then((d) => {
@@ -37,7 +40,9 @@ export default function DuelDetailRoute() {
     return () => {
       cancelled = true;
     };
-  }, [id, loadDetail]);
+    // tick: realtime sinyaliyle yeniden yükleme.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, loadDetail, tick]);
   useFocusEffect(reload);
 
   const current = isSupabaseConfigured ? duel : (mockDuel ?? null);

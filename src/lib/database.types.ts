@@ -1,6 +1,5 @@
 // Supabase CLI ile üretildi. Elle düzenleme. Yeniden üretmek için:
 //   npx supabase gen types typescript --remote > src/lib/database.types.ts
-
 export type Json =
   | string
   | number
@@ -759,6 +758,7 @@ export type Database = {
           display_name: string | null
           id: string
           is_premium: boolean
+          premium_until: string | null
           username: string
           visibility: Database["public"]["Enums"]["profile_visibility"]
         }
@@ -773,6 +773,7 @@ export type Database = {
           display_name?: string | null
           id: string
           is_premium?: boolean
+          premium_until?: string | null
           username: string
           visibility?: Database["public"]["Enums"]["profile_visibility"]
         }
@@ -787,6 +788,7 @@ export type Database = {
           display_name?: string | null
           id?: string
           is_premium?: boolean
+          premium_until?: string | null
           username?: string
           visibility?: Database["public"]["Enums"]["profile_visibility"]
         }
@@ -896,6 +898,30 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      revenuecat_events: {
+        Row: {
+          app_user_id: string | null
+          id: string
+          payload: Json
+          received_at: string
+          type: string
+        }
+        Insert: {
+          app_user_id?: string | null
+          id: string
+          payload: Json
+          received_at?: string
+          type: string
+        }
+        Update: {
+          app_user_id?: string | null
+          id?: string
+          payload?: Json
+          received_at?: string
+          type?: string
+        }
+        Relationships: []
       }
       season_badges: {
         Row: {
@@ -1012,6 +1038,7 @@ export type Database = {
       }
     }
     Functions: {
+      apply_revenuecat_event: { Args: { p_event: Json }; Returns: boolean }
       are_friends: { Args: { a: string; b: string }; Returns: boolean }
       auto_difficulty: {
         Args: { c: Database["public"]["Tables"]["challenges"]["Row"] }
@@ -1091,6 +1118,7 @@ export type Database = {
       delete_my_account: { Args: never; Returns: undefined }
       duel_detail: { Args: { p_duel: string }; Returns: Json }
       duel_rank: { Args: { p_duel: string; p_user: string }; Returns: number }
+      expire_premiums: { Args: never; Returns: undefined }
       finish_duels: { Args: never; Returns: number }
       in_challenge_duel: {
         Args: { p_challenge: string; p_user: string }
@@ -1273,6 +1301,12 @@ export type Database = {
         Returns: string
       }
       restore_my_account: { Args: never; Returns: undefined }
+      rt_duel: { Args: { p_duel: string }; Returns: undefined }
+      rt_league: { Args: { p_league: string }; Returns: undefined }
+      rt_signal: {
+        Args: { p_event: string; p_payload?: Json; p_user: string }
+        Returns: undefined
+      }
       score_shots: {
         Args: {
           c: Database["public"]["Tables"]["challenges"]["Row"]
