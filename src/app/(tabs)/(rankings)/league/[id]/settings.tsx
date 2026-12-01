@@ -12,12 +12,15 @@ import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { LEAGUE_MEMBERS, LEAGUES, PENDING_INVITES } from '@/data/mock-rankings';
 import {
+  cancelLeagueFriendInvite,
+  daysSince,
   deleteLeague,
   leaveLeague,
   refreshLeagueInvite,
   removeLeagueMember,
   renameLeague,
   useLeague,
+  useLeagueCandidates,
   type LeagueMember,
   type RankError,
 } from '@/features/rankings/rankings-service';
@@ -36,6 +39,8 @@ export default function LeagueSettings() {
   const live = isSupabaseConfigured;
   const { id = '' } = useLocalSearchParams<{ id: string }>();
   const real = useLeague(id, live);
+  // Bekleyen davetler yalnızca kurucuya; üyede sunucu reddeder, o yüzden istek atılmaz.
+  const candidates = useLeagueCandidates(id, live && !!real.league?.owned);
   const mock = LEAGUES.find((l) => l.id === id);
   const [mockMembers, setMockMembers] = useState(MOCK_MEMBERS);
   const [invites, setInvites] = useState(PENDING_INVITES);
@@ -51,6 +56,19 @@ export default function LeagueSettings() {
       </Screen>
     );
   }
+
+  const pending = live
+    ? league.owned
+      ? (candidates.candidates ?? [])
+          .filter((c) => c.invited)
+          .map((c) => ({
+            key: c.username,
+            name: c.name,
+            days: daysSince(c.invitedAt),
+            cancel: () => void run(() => cancelLeagueFriendInvite(id, c.username), () => candidates.reload()),
+          }))
+      : []
+    : invites.map((i) => ({ key: i.name, name: i.name, days: i.meta, cancel: () => setInvites((l) => l.filter((x) => x !== i)) }));
 
   /** Sunucu işlemi; başarılıysa then() çalışır, değilse hata gösterilir. Sahte modda doğrudan then(). */
   const run = async (op: () => Promise<{ error?: RankError }>, then: () => void) => {
@@ -141,16 +159,16 @@ export default function LeagueSettings() {
           />
         ))}
       </View>
-      {/* TODO(E): arkadaşa gönderilen bekleyen davetler (friendships ile). Şimdilik yalnızca sahte modda. */}
-      {!live && invites.length ? (
+      {/* Kurucunun arkadaşlarına gönderdiği, henüz kabul edilmemiş davetler (C6). */}
+      {pending.length ? (
         <View style={styles.gap6}>
-          <SectionHeader title={t('rankings.pendingInvites', { count: invites.length })} />
-          {invites.map((i) => (
+          <SectionHeader title={t('rankings.pendingInvites', { count: pending.length })} />
+          {pending.map((i) => (
             <MemberRow
-              key={i.name}
+              key={i.key}
               name={i.name}
-              meta={t('rankings.invitedAgo', { count: i.meta })}
-              action={{ icon: 'close', label: t('rankings.cancelInvite', { name: i.name }), onPress: () => setInvites((l) => l.filter((x) => x !== i)) }}
+              meta={t('rankings.invitedAgo', { count: i.days })}
+              action={{ icon: 'close', label: t('rankings.cancelInvite', { name: i.name }), onPress: i.cancel }}
             />
           ))}
           <Text variant="body/s" color="text/tertiary">

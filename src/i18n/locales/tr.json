@@ -257,7 +257,14 @@
     "cancel": "Vazgeç",
     "confirm": "Onayla",
     "save": "Kaydet",
-    "friendsSoon": "Arkadaş listesinden davet, arkadaşlık sistemiyle birlikte gelecek. Şimdilik linki ya da QR kodu paylaş."
+    "noFriendsToInvite": "Davet edebileceğin arkadaşın yok. Arkadaş ekleyince burada görünürler.",
+    "addFriends": "Arkadaş ekle",
+    "inviteFailed": "Davet gönderilemedi. Tekrar dene.",
+    "incomingInvites": "Lig davetleri · {{count}}",
+    "incomingInviteMeta": "{{inviter}} seni davet etti · {{count}} üye",
+    "joinInvite": "{{name}} ligine katıl",
+    "declineInvite": "{{name}} davetini reddet",
+    "inviteNotice": "Arkadaşın daveti Ligler sekmesinde görür."
   },
   "duels": {
     "deletedUser": "Silinmiş kullanıcı",

@@ -5,6 +5,8 @@ import { ActivityIndicator, ScrollView, StyleSheet, View } from 'react-native';
 
 import { LeaderboardRow } from '@/components/cards/leaderboard-row';
 import { LeagueCard } from '@/components/cards/list-rows';
+import { RequestRow } from '@/components/cards/profile-parts';
+import { SectionHeader } from '@/components/ui/section-header';
 import { TopBar } from '@/components/navigation/top-bar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -17,7 +19,15 @@ import { CITY_PLAYERS, CITY_TABLE, COUNTRY_TABLE, LEAGUES, ME_CITY, ME_COUNTRY, 
 import { requirePremium } from '@/features/premium/premium-store';
 import { useMe } from '@/features/profile/use-me';
 import { openEntry, TableRows, TableSelectors } from '@/features/rankings/leaderboard';
-import { seasonInfo, useBoard, useMyLeagues, type LeagueSummary } from '@/features/rankings/rankings-service';
+import {
+  acceptLeagueInvite,
+  declineLeagueInvite,
+  seasonInfo,
+  useBoard,
+  useIncomingLeagueInvites,
+  useMyLeagues,
+  type LeagueSummary,
+} from '@/features/rankings/rankings-service';
 import { useDemoEmpty } from '@/features/system/system-store';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-provider';
@@ -78,6 +88,7 @@ function Rankings({ initialScope }: { initialScope: Scope }) {
         />
         {scope === 'leagues' ? (
           <>
+            {live ? <IncomingInvites /> : null}
             {leagues.length ? (
               <Text variant="body/s" color="text/tertiary">
                 {t('rankings.leagueCount', { count: leagues.length })}
@@ -174,6 +185,54 @@ function Rankings({ initialScope }: { initialScope: Scope }) {
             </Text>
           ) : null}
         </View>
+      ) : null}
+    </View>
+  );
+}
+
+/**
+ * Bana gelen lig davetleri: Katıl → lige gir ve ligi aç, Reddet → davet kapanır.
+ * Push bildirimi gelmese de (Apple üyeliği yok) davet burada görünür; realtime sinyaliyle anında gelir.
+ */
+function IncomingInvites() {
+  const { t } = useTranslation();
+  const { invites, reload } = useIncomingLeagueInvites(true);
+  const [busy, setBusy] = useState<string>();
+  const [error, setError] = useState(false);
+  if (!invites?.length) return null;
+
+  const respond = async (leagueId: string, accept: boolean) => {
+    if (busy) return;
+    setBusy(leagueId);
+    setError(false);
+    const res = accept ? await acceptLeagueInvite(leagueId) : await declineLeagueInvite(leagueId);
+    setBusy(undefined);
+    if (res.error) {
+      setError(true);
+      return reload();
+    }
+    reload();
+    if (accept) router.push({ pathname: '/league/[id]', params: { id: leagueId } });
+  };
+
+  return (
+    <View style={styles.gap8}>
+      <SectionHeader title={t('rankings.incomingInvites', { count: invites.length })} />
+      {invites.map((i) => (
+        <RequestRow
+          key={i.leagueId}
+          name={i.name}
+          meta={t('rankings.incomingInviteMeta', { inviter: i.inviter, count: i.members })}
+          acceptLabel={t('rankings.joinInvite', { name: i.name })}
+          declineLabel={t('rankings.declineInvite', { name: i.name })}
+          onAccept={() => void respond(i.leagueId, true)}
+          onDecline={() => void respond(i.leagueId, false)}
+        />
+      ))}
+      {error ? (
+        <Text variant="body/s" color="game/invalid" accessibilityLiveRegion="polite">
+          {t('rankings.inviteFailed')}
+        </Text>
       ) : null}
     </View>
   );
