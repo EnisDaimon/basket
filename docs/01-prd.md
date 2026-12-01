@@ -4,7 +4,7 @@
 
 ## 1. Ürün Özeti
 
-Basket, tek başına basketbol oynamaya giden kişiler için bir mobil uygulamadır. Oyuncu telefonunu potayı ve kendisini görecek bir yere koyar, uygulamayla sahayı tarar ve bir oyun modu seçer. Uygulama telefon kamerasıyla görüntü işleyerek oyuncunun görevi doğru yerden ve kurallara uygun yapıp yapmadığını ve şutların girip girmediğini analiz eder ve puan verir. Oyuncular puanlarını arkadaşlarıyla kurdukları özel liglerde ve şehir/ülke bazındaki bölgesel liderlik tablolarında karşılaştırır, ayrıca birbirlerine challenge gönderebilir.
+Swish, tek başına basketbol oynamaya giden kişiler için bir mobil uygulamadır. Oyuncu telefonunu potayı ve kendisini görecek bir yere koyar, uygulamayla sahayı tarar ve bir oyun modu seçer. Uygulama telefon kamerasıyla görüntü işleyerek oyuncunun görevi doğru yerden ve kurallara uygun yapıp yapmadığını ve şutların girip girmediğini analiz eder ve puan verir. Oyuncular puanlarını arkadaşlarıyla kurdukları özel liglerde ve şehir/ülke bazındaki bölgesel liderlik tablolarında karşılaştırır, ayrıca birbirlerine challenge gönderebilir.
 
 - **Platform:** iOS ve Android, aynı anda yayınlanır.
 - **Pazar ve dil:** Türkiye, yalnızca Türkçe.

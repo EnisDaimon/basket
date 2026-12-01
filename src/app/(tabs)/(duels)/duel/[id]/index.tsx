@@ -69,7 +69,7 @@ function Detail({ duel, p }: { duel: Duel; p: Playable }) {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors['surface/base'] }]}>
-      <NavBar title={t('duels.detailTitle')} action={{ icon: 'share', label: t('common.share'), onPress: () => void Share.share({ message: `${p.name} · Basket` }) }} />
+      <NavBar title={t('duels.detailTitle')} action={{ icon: 'share', label: t('common.share'), onPress: () => void Share.share({ message: `${p.name} · Swish` }) }} />
       <ScrollView contentContainerStyle={styles.content}>
         {finished ? (
           <View style={[styles.winner, { backgroundColor: '#111118' }]}>

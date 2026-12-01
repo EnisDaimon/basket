@@ -35,7 +35,7 @@
 ## Prompt 1 — Gece Arcade
 
 ```
-Design a single mobile app screen for "Basket", an iOS/Android app for people who play basketball alone. The user props their phone up at the court, the app scans the court and uses the camera to detect shots, verify shooting zones and score them; players compete in private friend leagues, city/country leaderboards and 1-to-1 "duels". This screen is the home tab, "Oyna" (Play).
+Design a single mobile app screen for "Swish", an iOS/Android app for people who play basketball alone. The user props their phone up at the court, the app scans the court and uses the camera to detect shots, verify shooting zones and score them; players compete in private friend leagues, city/country leaderboards and 1-to-1 "duels". This screen is the home tab, "Oyna" (Play).
 
 Frame: iPhone 15, 393×852, portrait, dark theme. All UI text must be in Turkish exactly as written below (keep Turkish characters ç ğ ı İ ö ş ü).
 
@@ -59,7 +59,7 @@ STYLE DIRECTION — "Night Arcade": competitive, loud, energetic streetball unde
 ## Prompt 2 — Performans Lab
 
 ```
-Design a single mobile app screen for "Basket", an iOS/Android app for people who play basketball alone. The user props their phone up at the court, the app scans the court and uses the camera to detect shots, verify shooting zones and score them; players compete in private friend leagues, city/country leaderboards and 1-to-1 "duels". This screen is the home tab, "Oyna" (Play).
+Design a single mobile app screen for "Swish", an iOS/Android app for people who play basketball alone. The user props their phone up at the court, the app scans the court and uses the camera to detect shots, verify shooting zones and score them; players compete in private friend leagues, city/country leaderboards and 1-to-1 "duels". This screen is the home tab, "Oyna" (Play).
 
 Frame: iPhone 15, 393×852, portrait, dark theme. All UI text must be in Turkish exactly as written below (keep Turkish characters ç ğ ı İ ö ş ü).
 
@@ -84,7 +84,7 @@ STYLE DIRECTION — "Performance Lab": analytical, calm, precise; feels like a p
 ## Prompt 3 — Oyun Bahçesi
 
 ```
-Design a single mobile app screen for "Basket", an iOS/Android app for people who play basketball alone. The user props their phone up at the court, the app scans the court and uses the camera to detect shots, verify shooting zones and score them; players compete in private friend leagues, city/country leaderboards and 1-to-1 "duels". This screen is the home tab, "Oyna" (Play).
+Design a single mobile app screen for "Swish", an iOS/Android app for people who play basketball alone. The user props their phone up at the court, the app scans the court and uses the camera to detect shots, verify shooting zones and score them; players compete in private friend leagues, city/country leaderboards and 1-to-1 "duels". This screen is the home tab, "Oyna" (Play).
 
 Frame: iPhone 15, 393×852, portrait, dark theme. All UI text must be in Turkish exactly as written below (keep Turkish characters ç ğ ı İ ö ş ü).
 
@@ -108,7 +108,7 @@ STYLE DIRECTION — "Playground": fun, friendly, warm; a game for teenagers and 
 ## Prompt 4 — Editoryal
 
 ```
-Design a single mobile app screen for "Basket", an iOS/Android app for people who play basketball alone. The user props their phone up at the court, the app scans the court and uses the camera to detect shots, verify shooting zones and score them; players compete in private friend leagues, city/country leaderboards and 1-to-1 "duels". This screen is the home tab, "Oyna" (Play).
+Design a single mobile app screen for "Swish", an iOS/Android app for people who play basketball alone. The user props their phone up at the court, the app scans the court and uses the camera to detect shots, verify shooting zones and score them; players compete in private friend leagues, city/country leaderboards and 1-to-1 "duels". This screen is the home tab, "Oyna" (Play).
 
 Frame: iPhone 15, 393×852, portrait, dark theme. All UI text must be in Turkish exactly as written below (keep Turkish characters ç ğ ı İ ö ş ü).
 
@@ -132,7 +132,7 @@ STYLE DIRECTION — "Editorial": a premium sports brand / sports magazine; confi
 ## Prompt 5 — Cam Gece
 
 ```
-Design a single mobile app screen for "Basket", an iOS/Android app for people who play basketball alone. The user props their phone up at the court, the app scans the court and uses the camera to detect shots, verify shooting zones and score them; players compete in private friend leagues, city/country leaderboards and 1-to-1 "duels". This screen is the home tab, "Oyna" (Play).
+Design a single mobile app screen for "Swish", an iOS/Android app for people who play basketball alone. The user props their phone up at the court, the app scans the court and uses the camera to detect shots, verify shooting zones and score them; players compete in private friend leagues, city/country leaderboards and 1-to-1 "duels". This screen is the home tab, "Oyna" (Play).
 
 Frame: iPhone 15, 393×852, portrait, dark theme. All UI text must be in Turkish exactly as written below (keep Turkish characters ç ğ ı İ ö ş ü).
 

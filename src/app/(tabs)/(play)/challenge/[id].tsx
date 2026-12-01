@@ -46,7 +46,7 @@ export default function ChallengeDetail() {
     <View style={[styles.flex, { backgroundColor: colors['surface/base'] }]}>
       <NavBar
         title={isC ? t('detail.title') : t('detail.timeTitle')}
-        action={{ icon: 'share', label: t('common.share'), onPress: () => void Share.share({ message: `${p.name} · Basket` }) }}
+        action={{ icon: 'share', label: t('common.share'), onPress: () => void Share.share({ message: `${p.name} · Swish` }) }}
       />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.gap8}>

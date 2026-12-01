@@ -29,7 +29,7 @@
 - Kamera görüntüsü yalnızca cihazda, gerçek zamanlı olarak işlenir. Kaydedilmez, saklanmaz ve sunucuya, analitiğe ya da hata raporlarına gönderilmez.
 - Poz tahmini yalnızca ayak noktalarını kullanır. Kimlik tespiti, yüz tanıma ya da biyometrik şablon üretimi yapılmaz.
 - Sunucuya giden telemetri (top yörüngesi, ayak koordinatları) saha düzlemindeki sayısal konumlardan oluşur ve bir kişiyi tanımlamaya yaramaz.
-- Kamera izni metni: "Basket, şutlarını saymak için kamerayı kullanır. Görüntü telefonundan çıkmaz ve kaydedilmez."
+- Kamera izni metni: "Swish, şutlarını saymak için kamerayı kullanır. Görüntü telefonundan çıkmaz ve kaydedilmez."
 - Kamerada başka kişiler görünebilir. Bu kişiler takip edilmez, görüntüleri saklanmaz.
 - Model eğitimi için kullanılan videolar, uygulamadan bağımsız ve yazılı açık rıza alınmış katılımcılarla toplanır ([06](06-goruntu-isleme-ve-skorlama.md) §12).
 
@@ -44,7 +44,7 @@
 
 - Kayıt ekranında aydınlatma metni linki ve onay kutusu bulunur. Kayıt, metnin okunduğunun kabulüyle tamamlanır.
 - Aydınlatma metni ve gizlilik politikası uygulamada (Ayarlar) ve web sitesinde her zaman erişilebilir olur.
-- Veri sorumlusu: Basket'i yayınlayan şirket (bilgileri lansman öncesi eklenecek).
+- Veri sorumlusu: Swish'i yayınlayan şirket (bilgileri lansman öncesi eklenecek).
 - VERBİS kayıt yükümlülüğü şirketin çalışan sayısı ve bilançosuna göre değerlendirilecek.
 
 ### 4.2 Yurt Dışına Aktarım

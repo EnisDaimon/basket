@@ -13,7 +13,7 @@
 🎨 Marka kişiliği Stitch'te denenecek yönlerden biri seçilince belirlenecek.
 
 **Sabit kurallar**
-- Uygulamanın adı: **Basket**.
+- Uygulamanın adı: **Swish** (2026-12-02 kararı; önceki çalışma adı Basket).
 - Dil: Türkçe. Kullanıcıya **"sen"** diye hitap edilir.
 - Metinler kısa ve eylem odaklıdır. Butonlar fiille başlar ("Oyna", "Düello gönder", "Lige katıl").
 - Oyun sırasındaki sesli ve yazılı yönlendirmeler en fazla 4-5 kelimedir ("Şimdi sağ kanat, üçlük").
@@ -22,10 +22,12 @@
 
 ### 1.2 Logo ve Uygulama İkonu
 
-🎨 Seçilen yöne göre tasarlanacak.
+**Seçilen yön (2026-12-02): Düşen Nokta.** Küçük harf "swish", Space Grotesk Bold. i'nin noktası (yazı boyunun %20'si) siyah dikişli turuncu basketbol topu. Figma › Logo sayfası.
+
+**Uygulama ikonu:** Doğrudan logo kullanılır: `#0B0B0F` zemin üstünde beyaz "swish" ve turuncu top (kullanıcı kararı). Kaynaklar Figma › Logo › "Uygulama ikonu · dışa aktarım" çerçevesinde.
 
 **Sabit kurallar**
-- Uygulama ikonu 1024×1024 kaynak dosyadan üretilir, küçük boyutta (29 pt) da tanınır kalır. İkonda metin yoktur.
+- Uygulama ikonu 1024×1024 kaynak dosyadan üretilir, küçük boyutta (29 pt) da tanınır kalır. İkonda logo yazısı kullanılır (2026-12-02 kararı; önceki kural "ikonda metin yok" idi).
 - Logo, koyu ve açık zemin üzerinde tek renk sürümüyle de çalışır.
 - Skor kartı görselinde (B13) logo ve indirme linki bulunur.
 
@@ -180,7 +182,7 @@ Büyük harf dönüşümü Türkçe kurallarına göre yapılır ("Giriş" → "
 | Durum | Başarılı, uyarı, hata, bilgi, çevrimdışı, kilit, Premium, pil zayıf, ışık yetersiz |
 | Hesap | Apple, Google, e-posta, göz (şifre göster), çıkış, sil |
 
-**Özel çizimler** (kütüphaneden değil, Basket'e özel)
+**Özel çizimler** (kütüphaneden değil, Swish'e özel)
 - Yarım saha krokisi: 11 bölgenin her biri ayrı ayrı seçilebilen ve renklendirilebilen katmanlar halinde. B4, B7, B9, B12, D5 ve E3'te kullanılır.
 - Telefon yerleşim illüstrasyonu (B7).
 - Tanıtım illüstrasyonları (A2, 3 adet).

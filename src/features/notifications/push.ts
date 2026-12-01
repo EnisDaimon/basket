@@ -31,7 +31,7 @@ async function registerToken() {
   if (!id) return; // TODO: `eas init` sonrası projectId gelecek.
   try {
     if (Platform.OS === 'android') {
-      await Notifications.setNotificationChannelAsync('default', { name: 'Basket', importance: AndroidImportance.DEFAULT });
+      await Notifications.setNotificationChannelAsync('default', { name: 'Swish', importance: AndroidImportance.DEFAULT });
     }
     const { data: token } = await Notifications.getExpoPushTokenAsync({ projectId: id });
     registeredToken = token;
