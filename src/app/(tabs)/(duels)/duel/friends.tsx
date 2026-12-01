@@ -13,6 +13,7 @@ import { DUEL_DAYS, DUEL_FRIENDS, MAX_DUEL_FRIENDS } from '@/data/mock-duels';
 import { findAnyPlayable } from '@/features/custom/custom-store';
 import { useDuels } from '@/features/duels/duel-store';
 import { useFriends, useFriendsRefresh } from '@/features/friends/friend-store';
+import { avatarUrl } from '@/features/friends/social-service';
 import { askNotificationsOnce } from '@/features/system/system-store';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-provider';
@@ -32,7 +33,7 @@ export default function SendDuelFriends() {
   if (!p) return <Redirect href="/duellolar" />;
 
   // Alıcılar yalnızca arkadaş listesinden (docs/07 §5.1). Seçim kullanıcı adıyla.
-  const friends = isSupabaseConfigured ? myFriends.map((f) => ({ name: f.name, handle: f.handle })) : DUEL_FRIENDS.map((f) => ({ name: f.name, handle: f.handle.slice(1) }));
+  const friends = isSupabaseConfigured ? myFriends.map((f) => ({ name: f.name, handle: f.handle, avatarPath: f.avatarPath })) : DUEL_FRIENDS.map((f) => ({ name: f.name, handle: f.handle.slice(1), avatarPath: null }));
   const full = picked.length >= MAX_DUEL_FRIENDS;
   const list = friends.filter((f) => !q || `${f.name} ${f.handle}`.toLocaleLowerCase('tr-TR').includes(q.toLocaleLowerCase('tr-TR')));
   const toggle = (handle: string) => setPicked((s) => (s.includes(handle) ? s.filter((x) => x !== handle) : full ? s : [...s, handle]));
@@ -82,6 +83,7 @@ export default function SendDuelFriends() {
                 key={f.handle}
                 name={f.name}
                 meta={`@${f.handle}`}
+                avatarUri={avatarUrl(f.avatarPath)}
                 action={{ icon: sel ? 'check-circle' : 'circle', label: t('duels.select', { name: f.name }), color: sel ? 'brand/primary' : 'text/disabled', onPress: () => toggle(f.handle) }}
               />
             );

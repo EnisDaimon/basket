@@ -4,9 +4,9 @@ import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
 import { CourtBackdrop, courtArt, type CourtLight } from '@/components/cards/court-art';
 import { Icon, type IconName } from '@/components/icon/icon';
+import { Avatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
-import { IconTile } from '@/components/ui/icon-tile';
 import { StatBox } from '@/components/ui/stat-box';
 import { Tag } from '@/components/ui/tag';
 import { Text } from '@/components/ui/text';
@@ -19,9 +19,7 @@ export function UserGreetingCard(p: { greeting: string; city: string; daysLeft: 
     <Card style={styles.greet}>
       <View style={styles.greetLeft}>
         <View>
-          <View style={[styles.avatar48, { backgroundColor: colors['surface/inverse'] }]}>
-            <Icon name="user-fill" size={28} color="text/inverse" />
-          </View>
+          <Avatar size={48} me />
           <View style={[styles.level, { backgroundColor: colors['brand/primary'] }]}>
             <Text variant="label/xs" color="brand/primary-on">
               {p.level}
@@ -98,28 +96,17 @@ export function HeroChallengeCard(p: {
   );
 }
 
-/** Figma: Components / Mode Card. accent: lime (Challenge) ya da brand (Zamana karşı). */
-export function ModeCard(p: { title: string; subtitle: string; cta: string; icon: IconName; cornerIcon: IconName; accent: 'lime' | 'brand'; onPress: () => void }) {
+/** Oyna'daki mod kartı: ortada mod adı, arkasında modun ikonu silik ve büyük. accent: lime (Challenge) ya da brand (Zamana karşı). */
+export function ModeCard(p: { title: string; subtitle: string; icon: IconName; accent: 'lime' | 'brand'; onPress: () => void }) {
   const lime = p.accent === 'lime';
   return (
     <Card onPress={p.onPress} accessibilityLabel={`${p.title}, ${p.subtitle}`} style={styles.mode}>
-      <View style={[styles.corner, { backgroundColor: lime ? 'rgba(132,204,22,0.15)' : 'rgba(255,90,31,0.15)' }]}>
-        <Icon name={p.cornerIcon} size={16} color={lime ? 'state/success' : 'brand/primary'} />
+      <View style={styles.modeIcon} pointerEvents="none">
+        <Icon name={p.icon} size={112} color={lime ? 'state/success' : 'brand/primary'} />
       </View>
-      <View style={styles.gap2}>
-        <IconTile icon={p.icon} tone={lime ? 'lime' : 'brand'} />
-        <View style={{ height: 6 }} />
-        <Text variant="title/m">{p.title}</Text>
-        <Text variant="body/m" color="text/tertiary">
-          {p.subtitle}
-        </Text>
-      </View>
-      <View style={styles.rowCenter}>
-        <Text variant="label/s" color={lime ? 'state/success' : 'brand/primary'}>
-          {p.cta}
-        </Text>
-        <Icon name="arrow-right" size={14} color={lime ? 'state/success' : 'brand/primary'} />
-      </View>
+      <Text variant="title/m" style={styles.modeTitle}>
+        {p.title}
+      </Text>
     </Card>
   );
 }
@@ -185,14 +172,14 @@ const styles = StyleSheet.create({
   spaceBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
   greet: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', padding: 16 },
   greetLeft: { flexDirection: 'row', alignItems: 'center', gap: 16, flex: 1 },
-  avatar48: { width: 48, height: 48, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   avatar44: { width: 44, height: 44, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
   level: { position: 'absolute', right: -6, bottom: -6, paddingHorizontal: 4, paddingVertical: 1 },
   hero: { padding: 16, paddingTop: 22, gap: 12, overflow: 'hidden' },
   heroBar: { position: 'absolute', top: 0, left: 0, right: 0 },
   statsRow: { flexDirection: 'row', gap: 12 },
-  mode: { flex: 1, padding: 16, gap: 16, overflow: 'hidden' },
-  corner: { position: 'absolute', top: 1, right: 1, width: 32, height: 32, alignItems: 'center', justifyContent: 'center' },
+  mode: { flex: 1, height: 132, padding: 16, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  modeIcon: { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0, alignItems: 'center', justifyContent: 'center', opacity: 0.14 },
+  modeTitle: { textAlign: 'center' },
   duel: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 16, paddingLeft: 20, paddingRight: 16, gap: 12, overflow: 'hidden' },
   duelBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 6 },
   duelLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },

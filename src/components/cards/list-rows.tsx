@@ -39,6 +39,9 @@ export function MemberRow(p: {
   meta: string;
   metaColor?: ColorToken;
   role?: string;
+  /** Satır giriş yapan oyuncunun: fotoğrafı profilden gelir. */
+  me?: boolean;
+  avatarUri?: string | null;
   onPress?: () => void;
   action?: { icon: IconName; label: string; color?: ColorToken; onPress: () => void };
 }) {
@@ -50,7 +53,7 @@ export function MemberRow(p: {
         accessibilityLabel={`${p.name}, ${p.meta}`}
         onPress={p.onPress}
         style={styles.identity}>
-        <Avatar size={40} />
+        <Avatar size={40} me={p.me} uri={p.avatarUri} />
         <View style={styles.text}>
           <View style={styles.rowCenter}>
             <Text variant="body/l">{p.name}</Text>

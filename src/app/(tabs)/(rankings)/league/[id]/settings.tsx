@@ -119,6 +119,7 @@ export default function LeagueSettings() {
         {league.members.map((m) => (
           <MemberRow
             key={m.userId}
+            me={m.isMe}
             name={m.isMe ? t('rankings.you', { name: m.name }) : m.name}
             meta={`@${m.username}`}
             role={m.role === 'owner' ? t('rankings.owner') : undefined}

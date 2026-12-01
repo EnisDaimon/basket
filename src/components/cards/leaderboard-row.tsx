@@ -34,7 +34,7 @@ export function LeaderboardRow({ rank, name, meta, score, change, me = false, hi
           {String(rank)}
         </Text>
       </View>
-      <Avatar size={36} hidden={hidden} />
+      <Avatar size={36} hidden={hidden} me={me} />
       <View style={styles.text}>
         <Text variant="body/l" color={hidden ? 'text/tertiary' : 'text/primary'} numberOfLines={1}>
           {name}

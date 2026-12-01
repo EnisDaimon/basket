@@ -177,7 +177,7 @@ function Incoming({ duel, p, onChange }: { duel: Duel; p: Playable; onChange: ()
         <View style={styles.gap6}>
           <SectionHeader title={t('duels.participantsTitle')} />
           {duel.participants.map((x) => (
-            <MemberRow key={x.handle ?? x.name} name={x.name} meta={statusText(x.status)} metaColor={x.me ? 'brand/primary' : undefined} role={x.status === 'sender' ? t('duels.sender') : undefined} />
+            <MemberRow key={x.handle ?? x.name} me={x.me} name={x.name} meta={statusText(x.status)} metaColor={x.me ? 'brand/primary' : undefined} role={x.status === 'sender' ? t('duels.sender') : undefined} />
           ))}
         </View>
         <Text variant="body/s" color="text/tertiary">

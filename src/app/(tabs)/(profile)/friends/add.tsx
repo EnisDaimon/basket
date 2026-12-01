@@ -11,7 +11,7 @@ import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
 import { INVITE_LINK, SEARCHABLE } from '@/data/mock-profile';
 import { useFriends } from '@/features/friends/friend-store';
-import { inviteUrl, myInviteCode, searchPlayers, type SearchRow } from '@/features/friends/social-service';
+import { avatarUrl, inviteUrl, myInviteCode, searchPlayers, type SearchRow } from '@/features/friends/social-service';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { askNotificationsOnce } from '@/features/system/system-store';
 
@@ -51,7 +51,7 @@ export default function AddFriend() {
   }, [live]);
 
   const results = live
-    ? (remote ?? []).map((p) => ({ name: p.name, handle: p.username, city: p.city }))
+    ? (remote ?? []).map((p) => ({ name: p.name, handle: p.username, city: p.city, avatarUri: avatarUrl(p.avatarPath) }))
     : query
       ? SEARCHABLE.filter((p) => !p.private && (norm(p.handle).includes(query) || norm(p.name).includes(query)))
       : [];
@@ -78,6 +78,7 @@ export default function AddFriend() {
                   key={p.handle}
                   name={p.name}
                   meta={`@${p.handle} · ${p.city}`}
+                  avatarUri={'avatarUri' in p ? p.avatarUri : undefined}
                   onPress={() => router.push({ pathname: '/player/[handle]', params: { handle: p.handle } })}
                   action={
                     isFriend

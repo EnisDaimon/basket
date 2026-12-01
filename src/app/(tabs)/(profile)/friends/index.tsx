@@ -11,6 +11,7 @@ import { EmptyState } from '@/components/ui/empty-state';
 import { SectionHeader } from '@/components/ui/section-header';
 import { SegmentControl } from '@/components/ui/segment-control';
 import { useFriends, useFriendsRefresh } from '@/features/friends/friend-store';
+import { avatarUrl } from '@/features/friends/social-service';
 import { useDemoEmpty } from '@/features/system/system-store';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -59,6 +60,7 @@ function Friends({ initialTab }: { initialTab: Tab }) {
                 key={f.handle}
                 name={f.name}
                 meta={`@${f.handle}`}
+                avatarUri={avatarUrl(f.avatarPath)}
                 onPress={() => openPlayer(f.handle)}
                 action={{ icon: 'sword', label: `${t('profile.duel')}: ${f.name}`, color: 'text/primary', onPress: () => router.push({ pathname: '/duel/send', params: { friend: f.handle } }) }}
               />

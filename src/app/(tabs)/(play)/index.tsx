@@ -7,6 +7,7 @@ import { DuelBanner, HeroChallengeCard, ModeCard, PromoBanner, UserGreetingCard 
 import { SessionRow } from '@/components/cards/session-row';
 import { Icon } from '@/components/icon/icon';
 import { TopBar } from '@/components/navigation/top-bar';
+import { Avatar } from '@/components/ui/avatar';
 import { SectionHeader } from '@/components/ui/section-header';
 import { CHALLENGES, findPlayable, TIME_ATTACKS } from '@/data/catalog';
 import { FEATURED_ID, MOCK_PLAYER } from '@/data/mock-player';
@@ -51,8 +52,8 @@ export default function PlayHome() {
               accessibilityRole="button"
               accessibilityLabel={t('tabs.profile')}
               onPress={() => router.navigate('/profil')}
-              style={[styles.avatar, { backgroundColor: colors['surface/inverse'] }]}>
-              <Icon name="user-fill" size={22} color="text/inverse" />
+              style={styles.avatar}>
+              <Avatar size={36} me />
             </Pressable>
           </>
         }
@@ -83,18 +84,14 @@ export default function PlayHome() {
           <ModeCard
             title={t('home.modeChallenge')}
             subtitle={t('home.modeChallengeSub', { count: CHALLENGES.length })}
-            cta={t('home.enter')}
             icon="target"
-            cornerIcon="flag"
             accent="lime"
             onPress={() => router.push('/catalog')}
           />
           <ModeCard
             title={t('home.modeTime')}
             subtitle={t('home.modeTimeSub', { count: TIME_ATTACKS.length })}
-            cta={t('home.start')}
             icon="timer"
-            cornerIcon="timer"
             accent="brand"
             onPress={() => router.push('/time-attack')}
           />
