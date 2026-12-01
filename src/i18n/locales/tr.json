@@ -758,7 +758,9 @@
     "devEmpty": "Boş listeler (F4)",
     "devNotif": "Bildirim izni soruldu",
     "devError": "Hata ekranını göster",
-    "preLightTitle": "Oyun başlatılamaz"
+    "preLightTitle": "Oyun başlatılamaz",
+    "devOnboardingSeen": "Karşılama görüldü (çıkışta onboarding açılmaz)",
+    "devAgeBlocked": "Yaş engeli (24 saat) — kapatınca kalkar"
   },
   "courtGuide": {
     "title": "Saha rehberi",

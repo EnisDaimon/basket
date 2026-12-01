@@ -7,6 +7,7 @@ import { Screen } from '@/components/layout/screen';
 import { NavBar } from '@/components/navigation/nav-bar';
 import { Button } from '@/components/ui/button';
 import { ToggleRow } from '@/components/ui/toggle';
+import { isAgeBlocked, useSession } from '@/features/auth/session-store';
 import { usePremium } from '@/features/premium/premium-store';
 import { useSystem } from '@/features/system/system-store';
 
@@ -14,6 +15,7 @@ import { useSystem } from '@/features/system/system-store';
 export default function DevStates() {
   const { t } = useTranslation();
   const sys = useSystem();
+  const session = useSession();
   const { isPremium, setPremium } = usePremium();
   const [crash, setCrash] = useState(false);
   // Simülatörden derin bağlantıyla: /dev/states?online=0&empty=1&premium=1&update=1&notif=0
@@ -34,6 +36,8 @@ export default function DevStates() {
       <ToggleRow label={t('system.devEmpty')} value={sys.demoEmpty} onChange={(demoEmpty) => sys.set({ demoEmpty })} />
       <ToggleRow label={t('system.devNotif')} value={sys.notificationsAsked} onChange={(notificationsAsked) => sys.set({ notificationsAsked, notificationsGranted: false })} />
       <ToggleRow label={t('system.devUpdate')} value={sys.updateRequired} onChange={(updateRequired) => sys.set({ updateRequired })} />
+      <ToggleRow label={t('system.devOnboardingSeen')} value={session.onboardingSeen} onChange={(v) => (v ? session.markOnboardingSeen() : session.resetOnboarding())} />
+      <ToggleRow label={t('system.devAgeBlocked')} value={isAgeBlocked(session.ageBlockedUntil)} onChange={(v) => (v ? undefined : session.clearAgeBlock())} />
       <View style={styles.gap}>
         <Button kind="outline" label="F1" onPress={() => router.push({ pathname: '/premium', params: { reason: 'league', next: '/league/new' } })} />
         <Button kind="outline" label="F2" onPress={() => router.push('/notifications-permission')} />
