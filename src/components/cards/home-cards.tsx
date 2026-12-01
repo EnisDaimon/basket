@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
@@ -59,18 +60,22 @@ export function HeroChallengeCard(p: {
   onPlay: () => void;
   onPress?: () => void;
 }) {
+  // Şerit genişliği ölçülür: yüzde boyutlu SVG cihazda varsayılan boyuta düşebiliyor (bkz. PromoBanner).
+  const [barWidth, setBarWidth] = useState(0);
   return (
     <Card onPress={p.onPress} accessibilityLabel={`${p.seasonLabel}: ${p.title}`} style={styles.hero}>
-      <View style={styles.heroBar}>
-        <Svg width="100%" height={6}>
-          <Defs>
-            <LinearGradient id="g" x1="0" y1="0" x2="1" y2="0">
-              <Stop offset="0" stopColor="#FF5A1F" />
-              <Stop offset="1" stopColor="#84CC16" />
-            </LinearGradient>
-          </Defs>
-          <Rect width="100%" height={6} fill="url(#g)" />
-        </Svg>
+      <View style={styles.heroBar} onLayout={(e) => setBarWidth(e.nativeEvent.layout.width)}>
+        {barWidth > 0 ? (
+          <Svg width={barWidth} height={6}>
+            <Defs>
+              <LinearGradient id="g" x1="0" y1="0" x2="1" y2="0">
+                <Stop offset="0" stopColor="#FF5A1F" />
+                <Stop offset="1" stopColor="#84CC16" />
+              </LinearGradient>
+            </Defs>
+            <Rect width={barWidth} height={6} fill="url(#g)" />
+          </Svg>
+        ) : null}
       </View>
       <View style={styles.spaceBetween}>
         <Tag kind="brand" label={p.seasonLabel} icon="flame" />
@@ -150,18 +155,28 @@ export function DuelBanner(p: { eyebrow: string; title: string; meta: string; ac
 
 /** Figma: Components / Promo Banner. Temadan bağımsız koyu (fotoğraf bandı). */
 export function PromoBanner(p: { eyebrow: string; title: string; onPress?: () => void }) {
+  // SVG'ye yüzde boyut verilince cihazda varsayılan boyuta düşüp kartı yarım kaplıyordu: kartın ölçülen boyutu verilir.
+  // Ölçüm gelene kadar arkadaki düz koyu zemin görünür (beyaz yazı hiçbir an açık zemine düşmez).
+  const [size, setSize] = useState<{ w: number; h: number }>();
   return (
-    <Card onPress={p.onPress} accessibilityLabel={`${p.eyebrow}: ${p.title}`} style={styles.promo}>
-      <Svg style={StyleSheet.absoluteFill} width="100%" height="100%">
-        <Defs>
-          <LinearGradient id="pg" x1="0" y1="1" x2="0" y2="0">
-            <Stop offset="0" stopColor="#121217" stopOpacity={0.95} />
-            <Stop offset="1" stopColor="#334059" stopOpacity={0.6} />
-          </LinearGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill="#111118" />
-        <Rect width="100%" height="100%" fill="url(#pg)" />
-      </Svg>
+    <Card
+      onPress={p.onPress}
+      accessibilityLabel={`${p.eyebrow}: ${p.title}`}
+      style={styles.promo}
+      onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
+    >
+      <View style={[StyleSheet.absoluteFill, styles.promoBase]} />
+      {size ? (
+        <Svg style={StyleSheet.absoluteFill} width={size.w} height={size.h}>
+          <Defs>
+            <LinearGradient id="pg" x1="0" y1="1" x2="0" y2="0">
+              <Stop offset="0" stopColor="#121217" stopOpacity={0.95} />
+              <Stop offset="1" stopColor="#334059" stopOpacity={0.6} />
+            </LinearGradient>
+          </Defs>
+          <Rect width={size.w} height={size.h} fill="url(#pg)" />
+        </Svg>
+      ) : null}
       <View style={styles.flex}>
         <Text variant="label/s" style={{ color: '#C6FF3D' }}>
           {p.eyebrow}
@@ -196,5 +211,6 @@ const styles = StyleSheet.create({
   duelBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 6 },
   duelLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
   duelBtn: { minHeight: 44, paddingHorizontal: 16 },
+  promoBase: { backgroundColor: '#111118' },
   promo: { height: 112, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', padding: 16, overflow: 'hidden', borderWidth: 0 },
 });
