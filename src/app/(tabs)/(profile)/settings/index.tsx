@@ -12,7 +12,7 @@ import { SegmentControl } from '@/components/ui/segment-control';
 import { Text } from '@/components/ui/text';
 import { useSession } from '@/features/auth/session-store';
 import { usePremium } from '@/features/premium/premium-store';
-import { useSettings } from '@/features/settings/settings-store';
+import { useSettings, useSettingsLoad } from '@/features/settings/settings-store';
 import { useTheme, type SchemePreference } from '@/theme/theme-provider';
 
 // TODO(karar): yardım ve yasal metinlerin gerçek adresleri.
@@ -23,6 +23,7 @@ export default function Settings() {
   const { t } = useTranslation();
   const { preference, setPreference } = useTheme();
   const privateProfile = useSettings((s) => s.privateProfile);
+  useSettingsLoad();
   const signOut = useSession((s) => s.signOut);
   const isPremium = usePremium((s) => s.isPremium);
   const open = (url: string) => void WebBrowser.openBrowserAsync(url);

@@ -3,7 +3,7 @@
 
 export type ParticipantStatus = 'sender' | 'accepted' | 'waiting' | 'notPlayed';
 
-export type Participant = { name: string; best?: string; attempts: number; status: ParticipantStatus; me?: boolean };
+export type Participant = { name: string; handle?: string; best?: string; attempts: number; status: ParticipantStatus; me?: boolean };
 
 export type Duel = {
   id: string;
@@ -17,6 +17,9 @@ export type Duel = {
   myBest?: string;
   winner?: string;
   participants: Participant[];
+  /** Gerçek modda listede katılımcı ayrıntısı yok, yalnızca sayısı (D1). */
+  participantCount?: number;
+  won?: boolean;
 };
 
 export const DUELS: Duel[] = [

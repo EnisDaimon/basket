@@ -40,8 +40,10 @@
     "duelEyebrow": "Meydan okuma",
     "duelTitle": "{{name}} seni çağırıyor",
     "accept": "Kabul et",
-    "promoEyebrow": "Gece antrenmanı",
-    "promoTitle": "Karanlıkta isabet",
+    "promoNightEyebrow": "Gece antrenmanı",
+    "promoNightTitle": "Karanlıkta isabet",
+    "promoDayEyebrow": "Gündüz antrenmanı",
+    "promoDayTitle": "Gün ışığında isabet",
     "recent": "Son oynananlar"
   },
   "catalog": {
@@ -114,6 +116,7 @@
     "close": "Kapat"
   },
   "game": {
+    "startFailedTitle": "Oyun başlatılamadı",
     "nextZone": "Sıradaki bölge",
     "pointsLabel": "{{range}} · {{points}} puan",
     "score": "Skor",
@@ -146,8 +149,9 @@
     "newRecord": "Yeni rekor",
     "summary": "{{shots}} şutta {{made}} basket · %{{pct}} isabet",
     "summaryTime": "{{shots}} şut · {{made}} basket",
-    "rankUp": "{{city}}'da {{rank}}. sıraya yükseldin",
+    "rankUp": "{{city}} tablosunda {{rank}}. sıraya yükseldin",
     "rankUpDetail": "{{n}} sıra yukarı · Bu sezon",
+    "rankNew": "Tabloya girdin · Bu sezon",
     "breakdown": "Bölge dökümü",
     "saving": "Kaydediliyor…",
     "saved": "Kaydedildi · Tablolara eklendi",
@@ -155,6 +159,7 @@
     "review": "Skorun inceleniyor. Kısa süre içinde tablolara eklenecek, sonucu bildirimle haber vereceğiz.",
     "training": "Antrenman · Bu skor tablolara ve düellolara girmez, yalnızca geçmişinde kalır.",
     "underReview": "İncelemede",
+    "failed": "Bu deneme kaydedilemedi. Bir sorun oluştu; tekrar oynayabilirsin.",
     "trainingTag": "Antrenman",
     "offline": "Çevrimdışısın",
     "playAgain": "Tekrar oyna",
@@ -230,9 +235,35 @@
     "full": "Bu lig dolu. En fazla 50 üye olabilir.",
     "join": "Lige katıl",
     "notNow": "Şimdi değil",
-    "close": "Kapat"
+    "close": "Kapat",
+    "you": "{{name}} (sen)",
+    "hiddenPlayer": "Gizli oyuncu",
+    "loadError": "Tablo yüklenemedi. Bağlantını kontrol edip tekrar dene.",
+    "notRanked": "Bu tabloda henüz skorun yok. Bir oyun oyna, sıran burada görünsün.",
+    "noRank": "—",
+    "inviteInvalid": "Bu davet linki geçersiz ya da süresi dolmuş. Lig kurucusundan yeni link iste.",
+    "alreadyMember": "Zaten bu ligin üyesisin.",
+    "openLeague": "Lige git",
+    "joinFailed": "Lige katılınamadı.",
+    "renameTitle": "Ligi yeniden adlandır",
+    "deleteConfirmTitle": "Lig silinsin mi?",
+    "deleteConfirmBody": "{{name}} ve tablosu herkes için silinir. Bu geri alınamaz.",
+    "leaveConfirmTitle": "Ligden ayrılmak istiyor musun?",
+    "leaveConfirmBody": "{{name}} tablosundan çıkarsın. Tekrar katılmak için yeni bir davet linki gerekir.",
+    "removeConfirmTitle": "{{name}} ligden çıkarılsın mı?",
+    "refreshConfirmTitle": "Davet linki yenilensin mi?",
+    "refreshConfirmBody": "Eski link ve QR kod çalışmaz olur.",
+    "actionFailed": "İşlem yapılamadı. Bağlantını kontrol edip tekrar dene.",
+    "cancel": "Vazgeç",
+    "confirm": "Onayla",
+    "save": "Kaydet",
+    "friendsSoon": "Arkadaş listesinden davet, arkadaşlık sistemiyle birlikte gelecek. Şimdilik linki ya da QR kodu paylaş."
   },
   "duels": {
+    "deletedUser": "Silinmiş kullanıcı",
+    "sendFailed": "Düello gönderilemedi.",
+    "noFriends": "Düello göndermek için önce arkadaş ekle.",
+    "loadFailed": "Düello yüklenemedi.",
     "title": "Düellolar",
     "tabIncoming": "Gelen · {{count}}",
     "tabActive": "Aktif · {{count}}",
@@ -350,6 +381,22 @@
     "duel": "Düello",
     "block": "Engelle",
     "report": "Şikâyet et",
+    "acceptRequest": "İsteği kabul et",
+    "friendsBadge": "Arkadaşsınız",
+    "removeFriend": "Arkadaşlıktan çıkar",
+    "removeFriendConfirm": "{{name}} arkadaşlıktan çıkarılsın mı?",
+    "blockConfirm": "{{name}} engellensin mi?",
+    "blockBody": "Arkadaşlığınız ve bekleyen istekler kaldırılır. Seni aramada ve tablolarda göremez.",
+    "blocked": "{{name}} engellendi.",
+    "reportTitle": "Neden şikâyet ediyorsun?",
+    "reasonName": "Uygunsuz ad ya da fotoğraf",
+    "reasonCheat": "Hile yapıyor",
+    "reasonAbuse": "Taciz ya da hakaret",
+    "reasonOther": "Diğer",
+    "reported": "Şikâyetin alındı. 24 saat içinde inceleyeceğiz.",
+    "notFoundTitle": "Oyuncu bulunamadı",
+    "notFoundBody": "Bu hesap silinmiş ya da artık görüntülenemiyor.",
+    "actionFailed": "İşlem yapılamadı. Bağlantını kontrol edip tekrar dene.",
     "privateTitle": "Bu profil gizli",
     "privateBody": "Oyun geçmişini, skorlarını ve rozetlerini yalnızca arkadaşları görebilir.",
     "historyTitle": "Oyun geçmişi",
@@ -364,7 +411,16 @@
     "invalid": "Sayılmadı",
     "line": "Çizgi",
     "attempts": "{{count}} deneme",
-    "training": "Antrenman"
+    "training": "Antrenman",
+    "today": "Bugün",
+    "yesterday": "Dün",
+    "trainingNote": "Antrenman · Tablolara girmedi",
+    "reviewNote": "İncelemede",
+    "rejectedNote": "Kaydedilmedi",
+    "scorePoints": "{{n}} puan",
+    "accuracyPct": "%{{pct}} İsabet",
+    "madeCount": "{{n}} basket",
+    "outOfZone": "Bölge dışı"
   },
   "friends": {
     "title": "Arkadaşlar",
@@ -397,6 +453,9 @@
     "noResults": "Sonuç yok"
   },
   "settings": {
+    "restoreTitle": "Hesabın silinmek üzere",
+    "restoreBody": "Hesabını silme talebinde bulundun. Geri almak istersen hesabın yeniden açılır; lig üyelikleri ve arkadaşlıklar geri gelmez.",
+    "restore": "Hesabımı geri al",
     "title": "Ayarlar",
     "account": "Hesap",
     "editProfile": "Profili düzenle",
@@ -536,6 +595,7 @@
     "forgotPassword": "Şifremi unuttum",
     "invalidCredentials": "E-posta ya da şifre hatalı. Tekrar dene.",
     "networkError": "Bağlantı kurulamadı. İnternetini kontrol edip tekrar dene.",
+    "serverError": "Bir sorun oluştu, kaydedilemedi. Biraz sonra tekrar dene.",
     "emailInvalid": "Bu e-posta geçerli görünmüyor.",
     "passwordTooShort": "Şifre en az {{min}} karakter olmalı.",
     "resetTitle": "Şifre sıfırlama",
@@ -548,7 +608,18 @@
     "resend": "Tekrar gönder",
     "resent": "Doğrulama linki tekrar gönderildi.",
     "changeEmail": "E-postayı değiştir",
-    "devVerified": "Doğrulandı say (geliştirme)"
+    "devVerified": "Doğrulandı say (geliştirme)",
+    "emailInUse": "Bu e-postayla bir hesap var. Giriş yapmayı dene.",
+    "rateLimited": "Çok fazla deneme yaptın. Birkaç dakika sonra tekrar dene.",
+    "providerUnavailableTitle": "Henüz hazır değil",
+    "providerUnavailable": "Apple ve Google ile giriş uygulamanın tam sürümünde açılacak. Şimdilik e-postayla devam edebilirsin.",
+    "callbackLoading": "Hesabın doğrulanıyor…",
+    "linkInvalid": "Bu link daha önce kullanılmış ya da süresi dolmuş. Hesabını zaten doğruladıysan giriş yapabilirsin.",
+    "newPasswordTitle": "Yeni şifre",
+    "newPasswordBody": "Hesabın için yeni bir şifre belirle.",
+    "newPassword": "Yeni şifre",
+    "savePassword": "Şifreyi kaydet",
+    "passwordUpdated": "Şifren güncellendi."
   },
   "profileSetup": {
     "title": "Profilini oluştur",
@@ -602,6 +673,10 @@
     "all": "Tümü"
   },
   "premium": {
+    "failedTitle": "Satın alma tamamlanamadı",
+    "failedBody": "Ödeme alınmadı. Biraz sonra tekrar dene.",
+    "unavailableTitle": "Satın alma henüz hazır değil",
+    "unavailableBody": "Abonelik, uygulamanın mağaza sürümüyle gelecek.",
     "close": "Kapat",
     "reason_league": "Lig kurmak için Premium gerekli",
     "reason_custom": "Özel challenge için Premium gerekli",
@@ -662,5 +737,96 @@
     "devNotif": "Bildirim izni soruldu",
     "devError": "Hata ekranını göster",
     "preLightTitle": "Oyun başlatılamaz"
+  },
+  "courtGuide": {
+    "title": "Saha rehberi",
+    "night": "Gece",
+    "day": "Gündüz",
+    "setupTitle": "Kurulum",
+    "watchTitle": "Dikkat et",
+    "checkTitle": "Başlamadan önce",
+    "checkDone": "Hazırsın. İyi şutlar!",
+    "checkProgress": "{{done}}/{{total}} hazır",
+    "cta": "Challenge seç",
+    "modes": {
+      "night": {
+        "eyebrow": "Gece antrenmanı",
+        "heading": "Karanlıkta isabet",
+        "intro": "Projektör altında da her şutun sayılır. Birkaç ayarla kamera çemberi gündüz gibi net görür.",
+        "steps": [
+          {
+            "title": "Işığı arkana al",
+            "body": "Projektör telefonun arkasında ya da yanında olsun. Işığa karşı çekersen çember parlamada kaybolur."
+          },
+          {
+            "title": "Çember en aydınlık yer olsun",
+            "body": "Çember ve file kadrajda net görünmeli. Çember karanlıkta kalıyorsa telefonu daha aydınlık bir açıya taşı."
+          },
+          {
+            "title": "Telefonu sabitle",
+            "body": "Az ışıkta en küçük titreme görüntüyü bulanıklaştırır. Tripod ya da sabit bir yüzey kullan."
+          }
+        ],
+        "tips": [
+          {
+            "icon": "lightbulb",
+            "body": "Işık yetersizse oyun başlamaz, uygulama seni uyarır."
+          },
+          {
+            "icon": "eye",
+            "body": "Kameranın emin olamadığı şutlar ıska sayılır. Bunlar sık olursa ortamı iyileştirmen istenir."
+          },
+          {
+            "icon": "battery-low",
+            "body": "Kamera gece daha çok pil harcar. Başlamadan önce şarjını kontrol et."
+          }
+        ],
+        "checks": [
+          "Projektör açık",
+          "Çember kadrajda net görünüyor",
+          "Telefon sabit duruyor",
+          "Pil %30'un üstünde"
+        ]
+      },
+      "day": {
+        "eyebrow": "Gündüz antrenmanı",
+        "heading": "Gün ışığında isabet",
+        "intro": "Gün ışığı kamera için en iyi koşul. Güneşin yönüne ve telefonun ısısına dikkat etmen yeterli.",
+        "steps": [
+          {
+            "title": "Güneşi arkana al",
+            "body": "Kamera güneşe bakarsa çember karanlık bir gölgeye döner. Güneş telefonun arkasında ya da yanında olsun."
+          },
+          {
+            "title": "Kadrajı sade tut",
+            "body": "Çemberin arkasında yürüyen insanlar ya da hareket eden araçlar az olsun. Kamera topa odaklansın."
+          },
+          {
+            "title": "Telefonu gölgede tut",
+            "body": "Doğrudan güneşte telefon ısınır ve kamera yavaşlar. Telefonu gölgede bir yere koy."
+          }
+        ],
+        "tips": [
+          {
+            "icon": "sun",
+            "body": "Öğle güneşinde file gölgesi zemine düşer. Gölge kadrajda çembere karışmasın."
+          },
+          {
+            "icon": "eye",
+            "body": "Kameranın emin olamadığı şutlar ıska sayılır. Bunlar sık olursa ortamı iyileştirmen istenir."
+          },
+          {
+            "icon": "smartphone",
+            "body": "Ekranı görmekte zorlanırsan parlaklığı artır, ama pilin daha hızlı biter."
+          }
+        ],
+        "checks": [
+          "Güneş arkamda",
+          "Çember kadrajda net görünüyor",
+          "Telefon gölgede",
+          "Pil %30'un üstünde"
+        ]
+      }
+    }
   }
 }

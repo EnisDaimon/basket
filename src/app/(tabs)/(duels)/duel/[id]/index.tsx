@@ -1,6 +1,7 @@
-import { Redirect, router, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { ScrollView, Share, StyleSheet, View } from 'react-native';
+import { ActivityIndicator, Alert, ScrollView, Share, StyleSheet, View } from 'react-native';
 
 import { LeaderboardRow } from '@/components/cards/leaderboard-row';
 import { MemberRow } from '@/components/cards/list-rows';
@@ -16,16 +17,45 @@ import type { Duel } from '@/data/mock-duels';
 import { findAnyPlayable } from '@/features/custom/custom-store';
 import { useDuels } from '@/features/duels/duel-store';
 import { duelTime } from '@/features/duels/format';
+import { useDuelTick } from '@/features/realtime/live-store';
 import { mmss } from '@/features/play/format';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-provider';
 
 /** D3 · Düello detayı (aktif / sonuç) ve D4 · Gelen düello (kabul / ret). */
 export default function DuelDetailRoute() {
-  const { id } = useLocalSearchParams<{ id: string }>();
-  const duel = useDuels((s) => s.duels.find((d) => d.id === id));
-  const p = duel && findAnyPlayable(duel.playableId);
-  if (!duel || !p) return <Redirect href="/duellolar" />;
-  return duel.state === 'incoming' ? <Incoming duel={duel} p={p} /> : <Detail duel={duel} p={p} />;
+  const { colors } = useTheme();
+  const { id = '' } = useLocalSearchParams<{ id: string }>();
+  const loadDetail = useDuels((s) => s.loadDetail);
+  // Sahte modda store'daki kayıt; gerçekte katılımcılar ve anlık en iyi skorlar her odaklanmada sunucudan.
+  const mockDuel = useDuels((s) => s.duels.find((d) => d.id === id));
+  const [duel, setDuel] = useState<Duel | null>();
+  // Rakip skor yapınca / kabul edince / düello bitince sunucu sinyali (h_realtime).
+  const tick = useDuelTick(id);
+  const reload = useCallback(() => {
+    let cancelled = false;
+    void loadDetail(id).then((d) => {
+      if (!cancelled) setDuel(d ?? null);
+    });
+    return () => {
+      cancelled = true;
+    };
+    // tick: realtime sinyaliyle yeniden yükleme.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [id, loadDetail, tick]);
+  useFocusEffect(reload);
+
+  const current = isSupabaseConfigured ? duel : (mockDuel ?? null);
+  if (current === undefined) {
+    return (
+      <View style={[styles.flex, styles.center, { backgroundColor: colors['surface/base'] }]}>
+        <ActivityIndicator color={colors['brand/primary']} />
+      </View>
+    );
+  }
+  const p = current && findAnyPlayable(current.playableId);
+  if (!current || !p) return <Redirect href="/duellolar" />;
+  return current.state === 'incoming' ? <Incoming duel={current} p={p} onChange={reload} /> : <Detail duel={current} p={p} />;
 }
 
 function Detail({ duel, p }: { duel: Duel; p: Playable }) {
@@ -78,7 +108,7 @@ function Detail({ duel, p }: { duel: Duel; p: Playable }) {
           <SectionHeader title={finished ? t('duels.result') : t('duels.liveRanking')} />
           {ranked.map((x, i) => (
             <LeaderboardRow
-              key={x.name}
+              key={x.handle ?? x.name}
               rank={x.best ? i + 1 : '—'}
               name={x.name}
               meta={x.best ? t('duels.attemptsMeta', { count: x.attempts }) : finished ? t('duels.didNotPlay') : t('duels.notPlayedYet')}
@@ -98,9 +128,12 @@ function Detail({ duel, p }: { duel: Duel; p: Playable }) {
             <Button
               label={t('duels.rematch')}
               leadingIcon="refresh"
-              onPress={() => {
-                const id = create(p.id, duel.participants.filter((x) => !x.me).map((x) => x.name));
-                router.replace({ pathname: '/duel/[id]', params: { id } });
+              onPress={async () => {
+                // Rövanş: aynı rakiplerle yeni düello (gerçek modda kullanıcı adıyla; arkadaş olmayanlar sunucuda elenir).
+                const others = duel.participants.filter((x) => !x.me);
+                const r = await create(p.id, isSupabaseConfigured ? others.flatMap((x) => (x.handle ? [x.handle] : [])) : others.map((x) => x.name));
+                if (r.id) router.replace({ pathname: '/duel/[id]', params: { id: r.id } });
+                else Alert.alert(t('duels.sendFailed'));
               }}
             />
             <Text variant="body/s" color="text/tertiary" style={styles.centerText}>
@@ -115,7 +148,7 @@ function Detail({ duel, p }: { duel: Duel; p: Playable }) {
   );
 }
 
-function Incoming({ duel, p }: { duel: Duel; p: Playable }) {
+function Incoming({ duel, p, onChange }: { duel: Duel; p: Playable; onChange: () => void }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
   const { accept, decline } = useDuels();
@@ -144,7 +177,7 @@ function Incoming({ duel, p }: { duel: Duel; p: Playable }) {
         <View style={styles.gap6}>
           <SectionHeader title={t('duels.participantsTitle')} />
           {duel.participants.map((x) => (
-            <MemberRow key={x.name} name={x.name} meta={statusText(x.status)} metaColor={x.me ? 'brand/primary' : undefined} role={x.status === 'sender' ? t('duels.sender') : undefined} />
+            <MemberRow key={x.handle ?? x.name} me={x.me} name={x.name} meta={statusText(x.status)} metaColor={x.me ? 'brand/primary' : undefined} role={x.status === 'sender' ? t('duels.sender') : undefined} />
           ))}
         </View>
         <Text variant="body/s" color="text/tertiary">
@@ -156,12 +189,21 @@ function Incoming({ duel, p }: { duel: Duel; p: Playable }) {
           kind="outline"
           label={t('duels.decline')}
           fill
-          onPress={() => {
-            decline(duel.id);
+          onPress={async () => {
+            await decline(duel.id);
             router.back();
           }}
         />
-        <Button kind="secondary" label={t('duels.accept')} fill onPress={() => accept(duel.id)} />
+        <Button
+          kind="secondary"
+          label={t('duels.accept')}
+          fill
+          onPress={async () => {
+            const err = await accept(duel.id);
+            if (err) Alert.alert(t('duels.loadFailed'));
+            onChange();
+          }}
+        />
       </View>
     </View>
   );
@@ -169,6 +211,7 @@ function Incoming({ duel, p }: { duel: Duel; p: Playable }) {
 
 const styles = StyleSheet.create({
   flex: { flex: 1 },
+  center: { alignItems: 'center', justifyContent: 'center' },
   content: { padding: 16, gap: 16, paddingBottom: 24 },
   gap6: { gap: 6 },
   gap8: { gap: 8 },

@@ -11,6 +11,9 @@ import { Text } from '@/components/ui/text';
 import { findAnyPlayable as findPlayable } from '@/features/custom/custom-store';
 import { MOCK_PLAYER } from '@/data/mock-player';
 import { useAttempt } from '@/features/game/attempt-store';
+import { useMe } from '@/features/profile/use-me';
+import { useMyCityRank } from '@/features/rankings/rankings-service';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { usePortrait } from '@/features/play/use-orientation';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -21,6 +24,9 @@ import { useTheme } from '@/theme/theme-provider';
  */
 export default function ShareCard() {
   const { t } = useTranslation();
+  const me = useMe();
+  const cityRank = useMyCityRank(isSupabaseConfigured);
+  const place = isSupabaseConfigured ? `${me.city}${cityRank != null ? ` #${cityRank}` : ''}` : `${MOCK_PLAYER.city} #${MOCK_PLAYER.cityRank}`;
   usePortrait();
   const { colors } = useTheme();
   const { width } = useWindowDimensions();
@@ -62,7 +68,7 @@ export default function ShareCard() {
             <CourtMap states={done} fallback="off" hud width={(cardW - 48) * 0.72} />
           </View>
           <View style={styles.footer}>
-            <Text variant="label/m" style={styles.white}>{`${MOCK_PLAYER.city} #${MOCK_PLAYER.cityRank}`}</Text>
+            <Text variant="label/m" style={styles.white}>{place}</Text>
             <Text variant="body/s" style={{ color: '#94A3B8' }}>
               {t('result.downloadCta')}
             </Text>

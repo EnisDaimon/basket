@@ -8,8 +8,8 @@ import { NavBar } from '@/components/navigation/nav-bar';
 import { FilterChip } from '@/components/ui/filter-chip';
 import { Text } from '@/components/ui/text';
 import type { Difficulty, Playable } from '@/data/catalog';
-import { MOCK_BEST } from '@/data/mock-player';
 import { useTheme } from '@/theme/theme-provider';
+import { useBestLabel } from '@/features/game/player-data';
 
 import { playableMeta } from './format';
 
@@ -19,9 +19,10 @@ type Filter = 'ALL' | Difficulty;
 export function CatalogScreen({ title, items, countKey }: { title: string; items: Playable[]; countKey: 'catalog.challengeCount' | 'catalog.timeCount' }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
+  const bestOf = useBestLabel();
   const [filter, setFilter] = useState<Filter>('ALL');
   const list = filter === 'ALL' ? items : items.filter((p) => p.difficulty === filter);
-  const played = items.filter((p) => MOCK_BEST[p.id]).length;
+  const played = items.filter((p) => bestOf(p)).length;
   const filters: Filter[] = ['ALL', 'KOLAY', 'ORTA', 'ZOR'];
 
   return (
@@ -50,7 +51,7 @@ export function CatalogScreen({ title, items, countKey }: { title: string; items
             difficulty={t(`common.difficulty.${item.difficulty}`)}
             icon={item.type === 'ZAMANA_KARSI' || (item.type === 'CHALLENGE' && item.timeLimitSec) ? 'timer' : item.id.startsWith('serbest') ? 'run' : 'target'}
             tone={item.type === 'ZAMANA_KARSI' ? 'brand' : 'neutral'}
-            best={MOCK_BEST[item.id]}
+            best={bestOf(item)}
             bestLabel={t('common.yourBest')}
             notPlayedLabel={t('common.notPlayed')}
             onPress={() => router.push({ pathname: '/challenge/[id]', params: { id: item.id } })}

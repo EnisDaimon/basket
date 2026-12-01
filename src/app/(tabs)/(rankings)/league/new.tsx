@@ -11,32 +11,49 @@ import { Card } from '@/components/ui/card';
 import { Tag } from '@/components/ui/tag';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
+import { createLeague } from '@/features/rankings/rankings-service';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
-/** C4 · Lig kur (Premium). Oluşturunca davet ekranına (C5) geçer. TODO(supabase): leagues insert. */
+/** C4 · Lig kur (Premium, sunucuda kontrol edilir). Oluşturunca davet ekranına (C5) geçer. */
 export default function NewLeague() {
   const { t } = useTranslation();
   const [name, setName] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const error = submitted && !name.trim() ? t('rankings.leagueNameRequired') : undefined;
+  const [busy, setBusy] = useState(false);
+  const [serverError, setServerError] = useState<string>();
+  const error = submitted && !name.trim() ? t('rankings.leagueNameRequired') : serverError;
 
-  const create = () => {
+  const create = async () => {
     setSubmitted(true);
-    if (!name.trim()) return;
-    // MOCK: yeni lig yerine örnek lig açılır.
-    router.replace({ pathname: '/league/[id]/invite', params: { id: 'cumartesi-ekibi' } });
+    setServerError(undefined);
+    if (!name.trim() || busy) return;
+    if (!isSupabaseConfigured) {
+      // Sahte mod: örnek lig açılır.
+      router.replace({ pathname: '/league/[id]/invite', params: { id: 'cumartesi-ekibi' } });
+      return;
+    }
+    setBusy(true);
+    const res = await createLeague(name.trim());
+    setBusy(false);
+    if (res.data) router.replace({ pathname: '/league/[id]/invite', params: { id: res.data.id } });
+    else if (res.error === 'premiumRequired') router.replace({ pathname: '/premium', params: { reason: 'league', next: '/league/new' } });
+    else setServerError(t(res.error === 'rateLimited' ? 'auth.rateLimited' : 'rankings.actionFailed'));
   };
 
   return (
-    <Screen header={<NavBar title={t('rankings.newTitle')} />} footer={<Button label={t('rankings.createLeague')} onPress={create} />}>
+    <Screen header={<NavBar title={t('rankings.newTitle')} />} footer={<Button label={t('rankings.createLeague')} disabled={busy} onPress={() => void create()} />}>
       <Tag kind="brand" icon="crown" label={t('rankings.premium')} />
       <TextField
         label={t('rankings.leagueName')}
         value={name}
-        onChangeText={setName}
+        onChangeText={(v) => {
+          setName(v);
+          setServerError(undefined);
+        }}
         autoFocus
         maxLength={30}
         returnKeyType="done"
-        onSubmitEditing={create}
+        onSubmitEditing={() => void create()}
         helper={t('rankings.leagueNameHelper')}
         error={error}
       />

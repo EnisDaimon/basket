@@ -13,6 +13,10 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { useSession } from '@/features/auth/session-store';
+import { useGameSync } from '@/features/game/use-submit-attempt';
+import { usePushNotifications } from '@/features/notifications/push';
+import { useRealtime } from '@/features/realtime/live';
+import { useAccountRestorePrompt } from '@/features/profile/profile-service';
 import { ErrorView, ForceUpdate } from '@/features/system/system-screens';
 import { useSystem } from '@/features/system/system-store';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
@@ -22,8 +26,13 @@ void SplashScreen.preventAutoHideAsync();
 
 function RootStack() {
   const { scheme, colors } = useTheme();
-  const signedIn = useSession((s) => s.status === 'signedIn');
+  const status = useSession((s) => s.status);
+  const signedIn = status === 'signedIn';
   const updateRequired = useSystem((s) => s.updateRequired);
+  useGameSync();
+  useAccountRestorePrompt();
+  usePushNotifications();
+  useRealtime();
   // F6: desteklenmeyen sürümde uygulamanın tamamı kapanır.
   if (updateRequired) return <ForceUpdate />;
   return (
@@ -37,12 +46,15 @@ function RootStack() {
           <Stack.Screen name="i/[code]" />
           <Stack.Screen name="premium" options={{ presentation: 'modal' }} />
           <Stack.Screen name="notifications-permission" options={{ presentation: 'modal' }} />
-          <Stack.Screen name="dev/states" />
+          <Stack.Screen name="dev/states" options={{ presentation: 'card' }} />
           <Stack.Screen name="dev/components" />
         </Stack.Protected>
         <Stack.Protected guard={!signedIn}>
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
+        {/* Link dönüşleri her oturum durumunda açılabilir. */}
+        <Stack.Screen name="auth/callback" />
+        <Stack.Screen name="auth/new-password" />
         <Stack.Screen name="dev-login" />
       </Stack>
     </>
@@ -67,11 +79,15 @@ export default function RootLayout() {
     SpaceGrotesk_700Bold,
   });
 
-  useEffect(() => {
-    if (loaded || error) void SplashScreen.hideAsync();
-  }, [loaded, error]);
+  // Splash, fontlar yüklenene ve kayıtlı oturum okunana kadar açık kalır.
+  const sessionReady = useSession((s) => s.status !== 'loading');
+  const ready = (loaded || !!error) && sessionReady;
 
-  if (!loaded && !error) return null;
+  useEffect(() => {
+    if (ready) void SplashScreen.hideAsync();
+  }, [ready]);
+
+  if (!ready) return null;
 
   return (
     <ThemeProvider>

@@ -29,9 +29,17 @@ export default function Paywall() {
   const done = () => (next ? router.replace(next as Href) : router.back());
   const buy = async () => {
     setBusy(true);
-    await purchase(plan);
-    setBusy(false);
-    done();
+    try {
+      await purchase(plan);
+      done();
+    } catch (e) {
+      const reason = (e as Error).message;
+      if (reason === 'cancelled') return;
+      if (reason === 'failed') Alert.alert(t('premium.failedTitle'), t('premium.failedBody'));
+      else Alert.alert(t('premium.unavailableTitle'), t('premium.unavailableBody'));
+    } finally {
+      setBusy(false);
+    }
   };
   const onRestore = async () => {
     setBusy(true);

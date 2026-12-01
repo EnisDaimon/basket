@@ -9,15 +9,17 @@ import { Screen } from '@/components/layout/screen';
 import { NavBar } from '@/components/navigation/nav-bar';
 import { Button } from '@/components/ui/button';
 import { TextField } from '@/components/ui/text-field';
-import { signInWithEmail } from '@/features/auth/mock-auth-service';
+import { signInWithEmail } from '@/features/auth/auth-service';
 import { signInSchema, type SignInValues } from '@/features/auth/schemas';
 import { useSession } from '@/features/auth/session-store';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 /** A5 · E-posta ile giriş. Hatalı bilgide şifre alanında hata halini gösterir. */
 export default function EmailSignIn() {
   const { t } = useTranslation();
   const passwordRef = useRef<TextInputInstance>(null);
-  const { completeProfile, signedInNeedsProfile } = useSession();
+  const refresh = useSession((s) => s.refresh);
+  const devSignIn = useSession((s) => s.devSignIn);
   const { control, handleSubmit, setError, formState } = useForm<SignInValues>({
     resolver: zodResolver(signInSchema),
     defaultValues: { email: '', password: '' },
@@ -25,17 +27,18 @@ export default function EmailSignIn() {
 
   const onSubmit = handleSubmit(async ({ email, password }) => {
     const res = await signInWithEmail(email, password);
-    if (res.error) {
-      setError('password', { message: res.error === 'network' ? 'auth.networkError' : 'auth.invalidCredentials' });
+    if (res.error === 'emailNotConfirmed') {
+      router.push({ pathname: '/verify-email', params: { email } });
       return;
     }
-    if (res.needsProfile) {
-      signedInNeedsProfile(email);
-      router.replace('/profile-setup');
-    } else {
-      // MOCK: mevcut kullanıcının profili sunucudan gelecek.
-      completeProfile({ username: 'deniz.atar', birthDate: '2008-04-12', city: 'Ankara' });
+    if (res.error) {
+      const message = res.error === 'invalidCredentials' ? 'auth.invalidCredentials' : res.error === 'rateLimited' ? 'auth.rateLimited' : 'auth.networkError';
+      setError('password', { message });
+      return;
     }
+    if (!isSupabaseConfigured) return devSignIn();
+    // Profili yoksa A8; varsa Stack.Protected sekmelere geçirir.
+    if ((await refresh()) === 'needsProfile') router.replace('/profile-setup');
   });
 
   return (

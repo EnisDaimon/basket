@@ -1,14 +1,17 @@
 # Teknik Gereksinimler
 
 > Durum: Onay bekliyor · İlgili: [PRD](01-prd.md), [Görüntü işleme ve skorlama](06-goruntu-isleme-ve-skorlama.md), [Oyun modları ve challenge kataloğu](07-oyun-modlari-ve-challenge-katalogu.md)
+>
+> Son güncelleme 2026-11-23: görüntü işleme araştırmasının önerileri işlendi (§1, §2, §3.1, §3.2, §4, §5, §8, §9, §10, §11).
 
 ## 1. Platformlar ve Desteklenen Cihazlar
 
 | Platform | En düşük sürüm | En düşük donanım |
 |---|---|---|
-| iOS | iOS 16 | A12 Bionic ve üstü (iPhone XS / XR ve sonrası) |
-| Android | Android 10 (API 29) | ARCore desteği, 4 GB RAM, son 5 yılın orta segment yonga setleri |
+| iOS | iOS 16 (VisionCamera v5'in en düşük sürümüne göre doğrulanacak) | A12 Bionic ve üstü (iPhone XS / XR ve sonrası) |
+| Android | Android 10 (API 29) | 4 GB RAM, son 5 yılın orta segment yonga setleri. ARCore şartı yok (MVP'de AR kullanılmıyor) |
 
+- **Cihaz kademeleri:** Tablolara giren oyunların hangi cihazlarda açık olacağı gerçek cihaz ölçümüyle belirlenen bir kademe listesine bağlıdır ([06](06-goruntu-isleme-ve-skorlama.md) §5). C kademesindeki cihazlarda yalnızca antrenman modu çalışır.
 - Yalnızca telefon desteklenir. Tablet MVP'de resmi olarak desteklenmez.
 - Uygulama, oyun sırasında yatay; diğer ekranlarda dikey kullanılır.
 - Desteklenen en düşük cihazlardan oluşan bir test listesi tutulur (§10).
@@ -20,9 +23,12 @@
 │  Arayüz (TypeScript)  ──  durum/sorgu  ──  Supabase istemcisi  ──  RevenueCat  │
 │          │ olaylar ▲                                                          │
 │          ▼ komutlar│                                                          │
-│  BasketVision native modülü (Swift / Kotlin)                                   │
-│   kamera · ARKit/ARCore tarama · modeller (Core ML / LiteRT) · şut motoru      │
-│   · imzalı oturum özeti                                                        │
+│  VisionCamera v5: kamera oturumu · önizleme · GPU kırpma/boyutlandırma         │
+│          │ NativeCameraOutput (her kare, native tampon)                        │
+│          ▼                                                                    │
+│  BasketVision native modülü (Nitro: Swift / Kotlin + ortak C++)                │
+│   kalibrasyon · modeller (Core ML / LiteRT) · C++ şut motoru · kayma izleme    │
+│   · imzalı oturum özeti · kare kaynağı: canlı kamera | kayıtlı video (replay)  │
 └──────────────────────────────────┬─────────────────────────────────────────────┘
                                    │ HTTPS (yalnızca olaylar ve telemetri, görüntü yok)
 ┌──────────────────────────────────▼─────────────────── Supabase (AB bölgesi) ───┐
@@ -49,20 +55,23 @@
 | Metinler | i18next. MVP'de yalnızca Türkçe, ama bütün metinler dosyalardan gelir |
 | Ses geri bildirimi | Önceden kaydedilmiş Türkçe ses dosyaları (expo-audio) |
 | Derin bağlantılar | Universal Links / App Links (davet linki, QR, lig daveti) |
-| Native modüller | Expo Modules API |
+| Native modüller | Genel modüller için Expo Modules API. `BasketVision`, VisionCamera v5'e bağlanabilmek için Nitro Modules ile yazılır |
 
 ### 3.2 Cihaz Üzeri Görüntü İşleme
 
 | Alan | Seçim |
 |---|---|
-| Modül | `BasketVision`: iOS'ta Swift, Android'de Kotlin. Ortak geometri ve şut motoru C++ ile yazılır ve iki platformda paylaşılır |
-| Kamera | iOS'ta AVFoundation, Android'de CameraX. Önizleme native bir görünüm olarak arayüze gömülür |
-| Saha tarama ve AR işaretçisi | iOS'ta ARKit, Android'de ARCore |
-| Model çalıştırma | iOS'ta Core ML (Neural Engine), Android'de LiteRT (GPU/NPU delegate) |
-| Modeller | 1) Nesne tespiti: top, çember, panya. 2) Poz tahmini: ayak bileği ve ayak ucu noktaları. 3) Saha çizgisi segmentasyonu |
-| Eğitim | PyTorch. Modeller Core ML ve LiteRT formatlarına dönüştürülür |
-| Lisans | Uygulamaya giren bütün modeller ve kütüphaneler ticari kullanıma izin veren (Apache-2.0, MIT, BSD) lisanslı olmalı. AGPL/GPL lisanslı modeller kullanılmaz |
-| Model güncelleme | Modeller uygulama paketine gömülür ve uygulama güncellemesiyle değişir. Her denemeye model sürümü yazılır |
+| Modül | `BasketVision`: Nitro tabanlı native modül. iOS'ta Swift, Android'de Kotlin. Takip, parabol uydurma, çember geometrisi, homografi, bölge ve şut durum makinesi ortak C++ motorunda yazılır ve iki platformda paylaşılır. JavaScript tarafına yalnızca olaylar geçer |
+| Kamera | **VisionCamera v5** (MIT). Kamera oturumu, önizleme, fps/çözünürlük kısıtları, pozlama ve beyaz dengesi kilidi ile GPU'da kırpma ve boyutlandırma VisionCamera'dadır. `BasketVision` kareleri `NativeCameraOutput` ile native tampon olarak alır. AVFoundation/CameraX elle yazılmaz. `expo-camera` kare başına erişim sunmadığı için oyunda kullanılmaz |
+| Kalibrasyon | Klasik görüntü işleme: OpenCV 4.x (Apache-2.0) C++ motoruna gömülür. Ayrıntılar [06](06-goruntu-isleme-ve-skorlama.md) §2. MVP'de ARKit/ARCore kullanılmaz; AR ile tripod yeri işaretleme v2'ye ertelendi |
+| Model çalıştırma | iOS'ta Core ML (Neural Engine). Android'de **LiteRT `CompiledModel`** (GPU/NPU); NNAPI'ye dayanılmaz. Yedek çalışma ortamı: ncnn (BSD-3) veya MNN (Apache-2.0). Çıkarım ayrı bir kuyrukta "meşgulse kareyi at" kuralıyla çalışır |
+| Prototip araçları | react-native-executorch ve react-native-fast-tflite yalnızca V0 ölçümleri ve prototip için kullanılabilir, ürüne girmez. react-native-executorch iOS 17 ister ve hazır gelen YOLO26 ağırlıkları AGPL'dir |
+| Modeller | 1) Nesne tespiti: top, çember, panya, kişi (NanoDet-Plus, PP-PicoDet, YOLOX ya da D-FINE-N/DEIM v1 boyutunda bir öğrenci model). 2) Poz tahmini: topuk ve ayak ucu noktaları (MediaPipe Pose Landmarker ya da RTMPose). 3) Zamansal basket sınıflandırıcısı (çember ROI'sinde 8–16 kare). Saha çizgileri model değil klasik görüntü işlemeyle bulunur; segmentasyon modeli v2'ye ertelendi |
+| Takip | Top için kendi Kalman + parabol takipçimiz (C++). Kişi kilidi için ByteTrack veya OC-SORT (MIT) |
+| Eğitim | PyTorch. Büyük bir Apache lisanslı öğretmen modelden (RF-DETR N/S/M/L ya da D-FINE-L) küçük öğrenci modele distilasyon. Dönüşüm: coremltools (BSD-3), litert-torch (Apache-2.0), onnx2tf (MIT). NMS ve kod çözme modelin dışında tutulur. Top başlığında INT8 yerine QAT ya da FP16 tercih edilir |
+| Lisans | Uygulamaya giren bütün modeller ve kütüphaneler ticari kullanıma izin veren (Apache-2.0, MIT, BSD) lisanslı olmalı. Lisans **kod ve ağırlıklar için ayrı ayrı** kontrol edilir. Yalnızca şirket içinde kullanılan araçların (etiketleme, ön etiket modelleri) lisansı ve sürümü veri manifestinde kayıtlı tutulur |
+| Hariç tutulanlar | Ultralytics YOLOv5/8/11/26 (pose dahil) ve YOLOv10/12/13: AGPL-3.0. YOLOv9 (WongKinYiu) ve Gold-YOLO: GPL-3.0. DEIMv2: 24.08.2026'dan itibaren ticari olmayan lisans. RF-DETR Atto/Femto/Pico/XL/2XL: Roboflow PML. PnLCalib (ve lisansı doğrulanana kadar NBJW): GPL-2.0+. SORT: GPL-3.0. BoxMOT: AGPL-3.0. Açık kaynak şut takip projeleri (avishah3, chonyy) ve SportsMOT veri seti (CC BY-NC) |
+| Model güncelleme | Modeller uygulama paketine gömülür ve uygulama güncellemesiyle değişir. Her model için SHA-256 ve imza manifesti tutulur. Her denemeye model, motor ve kalibrasyon sürümü yazılır; sorunlu bir model sürümünün denemeleri geriye dönük karantinaya alınabilir |
 
 ### 3.3 Backend ve API
 
@@ -118,7 +127,7 @@ cities ──< profiles
 | `blocks` | `blocker_id`, `blocked_id` | Engelleme, arkadaşlığı ve görünürlüğü kaldırır |
 | `challenges` | [07](07-oyun-modlari-ve-challenge-katalogu.md) §3'teki alanlar; `steps`, `allowed_zones` ve `extra_rules` JSONB | `source` = `CATALOG` / `CUSTOM`, `status` = `active` / `archived` |
 | `attempt_sessions` | `id`, `user_id`, `challenge_id`, `nonce`, `issued_at`, `expires_at` | Tablolara giren her deneme sunucudan alınan bir oturumla başlar |
-| `attempts` | `id`, `user_id`, `challenge_id`, `session_id`, `mode`, `score`, `max_score`, `shots` (JSONB olay listesi), `telemetry` (JSONB), `model_version`, `app_version`, `started_at`, `completed_at`, `status` | `status` = `valid` / `under_review` / `rejected` / `practice` |
+| `attempts` | `id`, `user_id`, `challenge_id`, `session_id`, `mode`, `score`, `max_score`, `shots` (JSONB olay listesi), `telemetry` (JSONB, sıkıştırılmış), `model_version`, `pipeline_version`, `calibration_version`, `device_model`, `os_version`, `integrity_tier`, `app_version`, `started_at`, `completed_at`, `status` | `status` = `valid` / `under_review` / `rejected` / `practice`. `integrity_tier` = `strong` / `basic` / `none`; genel tablolara yalnızca `strong` girer |
 | `best_scores` | `user_id`, `challenge_id`, `period` (`all` ya da `2026-12`), `score`, `achieved_at`, `attempt_id` | Geçerli bir deneme bu tabloyu günceller |
 | `user_totals` | `user_id`, `mode` (`CHALLENGE`/`ZAMANA_KARSI`), `period`, `total`, `updated_at` | Yalnızca katalog challenge'larından hesaplanır |
 | `leagues` | `id`, `name`, `owner_id`, `created_at` | Kurulurken sahibinin premium olması gerekir |
@@ -139,7 +148,7 @@ cities ──< profiles
 | Fonksiyon | Görev |
 |---|---|
 | `start-attempt` | Cihaz bütünlüğünü doğrular, `nonce` içeren bir deneme oturumu açar |
-| `submit-attempt` | İmzayı, oturumu ve bütünlüğü doğrular; makullük kontrolü yapar; `attempts`, `best_scores`, `user_totals` ve ilgili düelloları günceller |
+| `submit-attempt` | İmzayı, oturumu ve bütünlüğü doğrular; skoru telemetriden yeniden hesaplar; makullük kontrolü yapar; `integrity_tier` atar; `attempts`, `best_scores`, `user_totals` ve ilgili düelloları günceller. Şut başına yaklaşık 1–2 KB telemetriyle istek gövdesi sınırı (bugün 256.000 karakter, en fazla 400 şut) yetmez: telemetri nicemlenmiş tamsayı dizileri olarak kodlanır ya da sınır yükseltilir |
 | `friend-request` / `friend-respond` | Arkadaşlık isteği gönderir ve yanıtlar |
 | `create-league` | Premium kontrolü yapar, lig kurar |
 | `create-invite` / `accept-invite` | Lig ve arkadaşlık davet kodlarını üretir ve kullanır |
@@ -175,19 +184,21 @@ cities ──< profiles
 | Metrik | Hedef |
 |---|---|
 | Uygulamanın soğuk açılışı | ≤ 2,5 sn (desteklenen en düşük cihazda) |
-| Taramadan sonra kalibrasyon süresi | ≤ 10 sn |
+| Kalibrasyon süresi (4 dokunuştan onaya) | ≤ 10 sn |
 | Şut sonucu bildirimi (p95) | ≤ 1 sn |
-| Şut sırasında kare hızı | ≥ 30 kare/sn |
+| Kare hızı | Kamera ve takip ≥ 30 Hz; tespit atış penceresinde kademeye göre 15–30 Hz, boşta ≈ 5 Hz ([06](06-goruntu-isleme-ve-skorlama.md) §5) |
 | 30 dakikalık oturumda pil tüketimi | ≤ %25 |
-| Isınma | Telefon ısınırsa önce kare hızı ve model çözünürlüğü düşürülür; oyun kesilmez |
+| Isınma | Termal durum izlenir (iOS `ProcessInfo.thermalState`, Android `PowerManager` termal durumu). Telefon ısınırsa önce tespit hızı ve model çözünürlüğü düşürülür; oyun kesilmez. Her kademe için 20 dakikalık sürekli replay testinde fps ve termal durum kaydedilir |
 | Uygulama boyutu (indirme) | ≤ 120 MB |
 | Liderlik tablosu yükleme süresi | ≤ 1 sn (önbellekten) |
 
 ## 9. Güvenlik ve Hile Önleme
 
 - Bütün tablolarda RLS açık. Skorla ilgili tablolara (`attempts`, `best_scores`, `user_totals`) yalnızca servis rolü yazabilir.
-- **Cihaz bütünlüğü:** `start-attempt` ve `submit-attempt` çağrılarında App Attest / Play Integrity doğrulaması yapılır.
-- **İmzalı deneme:** Native modül deneme özetini, cihazın güvenli donanımında tutulan bir anahtarla imzalar. Sunucu imzayı ve `nonce`'u doğrular. Aynı oturumla ikinci bir gönderim reddedilir.
+- **Cihaz bütünlüğü:** `start-attempt` ve `submit-attempt` çağrılarında App Attest / Play Integrity doğrulaması yapılır. İstemcide SDK 58'deki `@expo/app-integrity` modülü kullanılır. App Attest simülatörde çalışmaz.
+- **Sunucu doğrulaması:** iOS'ta App Attest doğrulaması Edge Function içinde yapılır (`@bradford-tech/supabase-integrity-attest` aday; az kullanıldığı için güvenlik denetiminden geçirilmeli). Android'de Play Integrity token'ı Google'ın `decodeIntegrityToken` sunucu çağrısıyla çözülür; Deno'dan çalıştığı doğrulanacak. `appAccessRiskVerdict` ve `recentDeviceActivity` alanları risk puanına girer.
+- **İmzalı deneme:** `start-attempt` en az 16 baytlık bir `nonce` üretir. Native modül kanonik deneme özetini oluşturur ve SHA-256(özet ‖ nonce) değerini iOS'ta assertion'a, Android'de `requestHash`'e bağlar. Sunucu imzayı ve `nonce`'u doğrular. Aynı oturumla ikinci bir gönderim reddedilir.
+- **Bütünlük kademeleri:** `strong` / `basic` / `none`. Genel tablolara yalnızca `strong` denemeler girer; diğerleri kişisel geçmişe yazılır. Hiçbir sinyal tek başına engelleme yapmaz.
 - **Makullük kontrolleri:** [06-goruntu-isleme-ve-skorlama.md](06-goruntu-isleme-ve-skorlama.md) §10.
 - **Hız sınırı:** Kullanıcı ve IP başına (deneme başlatma, arkadaşlık isteği, düello gönderme).
 - **Kullanıcı içeriği:** Kullanıcı adı, lig adı ve challenge adı küfür/hakaret filtresinden geçer.
@@ -201,19 +212,21 @@ cities ──< profiles
 | Bileşen | React Native Testing Library | Ekranlar ve bileşenler |
 | Uçtan uca | Maestro | Kayıt, lig, challenge gönderme vb. ana akışlar |
 | Backend | pgTAP + Deno testleri | RLS politikaları, Edge Function'lar, sezon işleri |
-| Görüntü işleme | Çevrimdışı değerlendirme aracı (sabit test kümesi, [06](06-goruntu-isleme-ve-skorlama.md) §12) | Her model ve motor sürümü için doğruluk raporu |
+| Görüntü işleme | **Native replay düzeneği**: kayıtlı videoyu (iOS AVAssetReader, Android MediaCodec) canlı yolla aynı C++ motoru ve modellerden geçirir. Sabit test kümesi `eval-v1` ([06](06-goruntu-isleme-ve-skorlama.md) §12) | Her model ve motor sürümü için doğruluk raporu (güven sınırlarıyla), McNemar testiyle üretimdeki sürüme göre gerileme kontrolü |
+| Cihaz laboratuvarı | 8–12 fiziksel telefon ve ekransız sabit bir test düzeneği | Kademe başına gecikme, fps, ısınma ve pil. Bulut cihaz çiftlikleri kameraya kontrollü görüntü veremediği için yalnızca replay performansında kullanılır |
 | Saha | Gerçek sahalarda test oturumları | Desteklenen en düşük cihazlar dahil, en az 4 iOS ve 6 Android cihaz |
 
 ## 11. Dağıtım, Ortamlar ve CI/CD
 
-- **Depo yapısı (monorepo):**
-  - `apps/mobile`: React Native uygulaması
-  - `apps/mobile/modules/basket-vision`: Native modül (Swift, Kotlin, C++)
+- **Depo yapısı (düz):**
+  - `src/`: React Native uygulaması (Expo Router ekranları `src/app/`)
+  - `modules/basket-vision`: Native modül (Swift, Kotlin, C++)
   - `supabase/`: Migration'lar, Edge Function'lar, seed verisi (katalog, şehirler)
-  - `ml/`: Model eğitimi, dönüştürme ve değerlendirme
+  - `ml/`: Model eğitimi, dönüştürme ve değerlendirme. Veri seti sürümleme DVC, deney takibi MLflow (ikisi de Apache-2.0)
   - `docs/`
 - **Ortamlar:** `dev`, `staging`, `prod`. Her biri ayrı bir Supabase projesi ve ayrı bir RevenueCat ortamı.
-- **CI:** GitHub Actions. Her PR'da lint, tip kontrolü, birim testleri ve backend testleri çalışır. Model değişikliklerinde görüntü işleme değerlendirmesi de çalışır.
+- **CI:** GitHub Actions. Her PR'da lint, tip kontrolü, birim testleri ve backend testleri çalışır. Model ya da motor değişikliklerinde replay düzeneğiyle görüntü işleme değerlendirmesi de çalışır ve [06](06-goruntu-isleme-ve-skorlama.md) §12 hedefleri, en düşük kademedeki gecikme ve McNemar gerileme testi bir kapı olarak uygulanır.
+- **Development build:** VisionCamera ve `BasketVision` native kod içerdiği için uygulama Expo Go'da değil development build ile çalışır (`eas build --profile development`).
 - **Derleme ve yayın:** EAS Build ve EAS Submit. Test sürümleri TestFlight ve Google Play iç test kanalına gider.
 - **OTA güncellemeler:** EAS Update yalnızca JavaScript katmanı için kullanılır. Native modül ya da model değişiklikleri mağaza güncellemesi gerektirir.
 - **Migration'lar:** `staging` ortamında denendikten sonra `prod` ortamına uygulanır.

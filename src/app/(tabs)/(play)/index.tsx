@@ -2,24 +2,41 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { lightForScheme } from '@/components/cards/court-art';
 import { DuelBanner, HeroChallengeCard, ModeCard, PromoBanner, UserGreetingCard } from '@/components/cards/home-cards';
 import { SessionRow } from '@/components/cards/session-row';
 import { Icon } from '@/components/icon/icon';
 import { TopBar } from '@/components/navigation/top-bar';
+import { Avatar } from '@/components/ui/avatar';
 import { SectionHeader } from '@/components/ui/section-header';
 import { CHALLENGES, findPlayable, TIME_ATTACKS } from '@/data/catalog';
-import { FEATURED_ID, MOCK_BEST, MOCK_DUEL_INVITE, MOCK_PLAYER, MOCK_RECENT } from '@/data/mock-player';
+import { FEATURED_ID, MOCK_PLAYER } from '@/data/mock-player';
+import { findAnyPlayable } from '@/features/custom/custom-store';
+import { useDuels } from '@/features/duels/duel-store';
+import { useBestLabel, useRecent } from '@/features/game/player-data';
+import { seasonInfo, useMyCityRank } from '@/features/rankings/rankings-service';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { startGame } from '@/features/play/start';
+import { useMe } from '@/features/profile/use-me';
 import { useSystem } from '@/features/system/system-store';
 import { useTheme } from '@/theme/theme-provider';
 
 /** B1 · Oyna sekmesi: mod seçimi, öne çıkan challenge, son oynananlar. */
 export default function PlayHome() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const promoLight = lightForScheme(scheme);
+  const me = useMe();
+  const bestOf = useBestLabel();
+  const recent = useRecent(3);
+  const cityRank = useMyCityRank(isSupabaseConfigured);
+  const season = isSupabaseConfigured ? { name: `${seasonInfo().month} sezonu`, daysLeft: seasonInfo().daysLeft } : { name: MOCK_PLAYER.season, daysLeft: MOCK_PLAYER.daysLeft };
+  const rankLabel = isSupabaseConfigured ? (cityRank != null ? ` · #${cityRank}` : '') : ` · #${MOCK_PLAYER.cityRank}`;
   const featured = findPlayable(FEATURED_ID)!;
   const online = useSystem((s) => s.online);
-  const duelChallenge = findPlayable(MOCK_DUEL_INVITE.challengeId)!;
+  // Yanıt bekleyen ilk düello (sahte modda Figma örneği "Mert").
+  const invite = useDuels((s) => s.duels.find((d) => d.state === 'incoming'));
+  const inviteChallenge = invite && findAnyPlayable(invite.playableId);
   const openDetail = (id: string) => router.push({ pathname: '/challenge/[id]', params: { id } });
 
   return (
@@ -35,18 +52,18 @@ export default function PlayHome() {
               accessibilityRole="button"
               accessibilityLabel={t('tabs.profile')}
               onPress={() => router.navigate('/profil')}
-              style={[styles.avatar, { backgroundColor: colors['surface/inverse'] }]}>
-              <Icon name="user-fill" size={22} color="text/inverse" />
+              style={styles.avatar}>
+              <Avatar size={36} me />
             </Pressable>
           </>
         }
       />
       <ScrollView contentContainerStyle={styles.content}>
         <UserGreetingCard
-          greeting={t('home.greeting', { name: MOCK_PLAYER.displayName })}
-          city={`${MOCK_PLAYER.city} · #${MOCK_PLAYER.cityRank}`}
-          daysLeft={t('home.daysLeft', { count: MOCK_PLAYER.daysLeft })}
-          season={MOCK_PLAYER.season}
+          greeting={t('home.greeting', { name: me.firstName })}
+          city={`${me.city}${rankLabel}`}
+          daysLeft={t('home.daysLeft', { count: season.daysLeft })}
+          season={season.name}
           league={MOCK_PLAYER.league}
           level={MOCK_PLAYER.level}
         />
@@ -56,8 +73,8 @@ export default function PlayHome() {
           title={featured.name}
           description={featured.description}
           stats={[
-            [t('home.bestScore'), MOCK_BEST[featured.id] ?? '—'],
-            [t('home.timeLeft'), t('home.days', { count: MOCK_PLAYER.daysLeft })],
+            [t('home.bestScore'), bestOf(featured) ?? '—'],
+            [t('home.timeLeft'), t('home.days', { count: season.daysLeft })],
           ]}
           playLabel={online ? t('home.play') : t('system.playTraining')}
           onPress={() => openDetail(featured.id)}
@@ -67,47 +84,52 @@ export default function PlayHome() {
           <ModeCard
             title={t('home.modeChallenge')}
             subtitle={t('home.modeChallengeSub', { count: CHALLENGES.length })}
-            cta={t('home.enter')}
             icon="target"
-            cornerIcon="flag"
             accent="lime"
             onPress={() => router.push('/catalog')}
           />
           <ModeCard
             title={t('home.modeTime')}
             subtitle={t('home.modeTimeSub', { count: TIME_ATTACKS.length })}
-            cta={t('home.start')}
             icon="timer"
-            cornerIcon="timer"
             accent="brand"
             onPress={() => router.push('/time-attack')}
           />
         </View>
-        <DuelBanner
-          eyebrow={t('home.duelEyebrow')}
-          title={t('home.duelTitle', { name: MOCK_DUEL_INVITE.from })}
-          meta={`${duelChallenge.name} · ${t('home.daysLeft', { count: MOCK_DUEL_INVITE.daysLeft })}`}
-          accept={t('home.accept')}
-          onAccept={() => router.push({ pathname: '/duel/[id]', params: { id: 'd1' } })}
-          onPress={() => router.push({ pathname: '/duel/[id]', params: { id: 'd1' } })}
+        {invite && inviteChallenge ? (
+          <DuelBanner
+            eyebrow={t('home.duelEyebrow')}
+            title={t('home.duelTitle', { name: invite.from.split(' ')[0] })}
+            meta={`${inviteChallenge.name} · ${t('home.daysLeft', { count: invite.daysLeft ?? 0 })}`}
+            accept={t('home.accept')}
+            onAccept={() => router.push({ pathname: '/duel/[id]', params: { id: invite.id } })}
+            onPress={() => router.push({ pathname: '/duel/[id]', params: { id: invite.id } })}
+          />
+        ) : null}
+        <PromoBanner
+          light={promoLight}
+          eyebrow={t(promoLight === 'night' ? 'home.promoNightEyebrow' : 'home.promoDayEyebrow')}
+          title={t(promoLight === 'night' ? 'home.promoNightTitle' : 'home.promoDayTitle')}
+          onPress={() => router.push({ pathname: '/court-guide', params: { light: promoLight } })}
         />
-        <PromoBanner eyebrow={t('home.promoEyebrow')} title={t('home.promoTitle')} />
-        <View style={styles.recent}>
-          <SectionHeader title={t('home.recent')} actionLabel={t('common.all')} onAction={() => router.navigate('/history')} />
-          {MOCK_RECENT.map((r) => (
-            <SessionRow
-              key={r.id}
-              title={r.title}
-              meta={r.meta}
-              score={r.score}
-              label={r.label}
-              success={r.success}
-              icon={r.icon}
-              tone={r.icon === 'flame' ? 'brand' : 'neutral'}
-              onPress={() => openDetail(r.id)}
-            />
-          ))}
-        </View>
+        {recent.length ? (
+          <View style={styles.recent}>
+            <SectionHeader title={t('home.recent')} actionLabel={t('common.all')} onAction={() => router.navigate('/history')} />
+            {recent.map((r) => (
+              <SessionRow
+                key={r.key}
+                title={r.title}
+                meta={r.meta}
+                score={r.score}
+                label={r.label}
+                success={r.success}
+                icon={r.icon}
+                tone={r.tone}
+                onPress={() => openDetail(r.playableId)}
+              />
+            ))}
+          </View>
+        ) : null}
       </ScrollView>
     </View>
   );

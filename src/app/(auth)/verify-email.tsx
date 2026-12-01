@@ -8,15 +8,16 @@ import { NavBar } from '@/components/navigation/nav-bar';
 import { Button } from '@/components/ui/button';
 import { HeroIcon } from '@/components/ui/hero-icon';
 import { Text } from '@/components/ui/text';
-import { resendVerification } from '@/features/auth/mock-auth-service';
+import { resendVerification } from '@/features/auth/auth-service';
 import { useSession } from '@/features/auth/session-store';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 /** A7 · E-posta doğrulama bekleniyor. Doğrulama linki uygulamayı açar (derin bağlantı). */
 export default function VerifyEmail() {
   const { t } = useTranslation();
   const { email = '' } = useLocalSearchParams<{ email?: string }>();
-  const signedInNeedsProfile = useSession((s) => s.signedInNeedsProfile);
-  const [resent, setResent] = useState(false);
+  const mockNeedsProfile = useSession((s) => s.mockNeedsProfile);
+  const [resent, setResent] = useState<'ok' | 'rateLimited'>();
 
   const openMail = () => {
     // iOS: Mail uygulaması. Android'de varsayılan e-posta istemcisi için mailto.
@@ -36,18 +37,18 @@ export default function VerifyEmail() {
             label={t('auth.resend')}
             style={{ alignSelf: 'center' }}
             onPress={async () => {
-              await resendVerification(email);
-              setResent(true);
+              const res = await resendVerification(email);
+              setResent(res.error ?? 'ok');
             }}
           />
           <Button kind="text" label={t('auth.changeEmail')} style={{ alignSelf: 'center' }} onPress={() => router.back()} />
-          {__DEV__ ? (
+          {__DEV__ && !isSupabaseConfigured ? (
             <Button
               kind="text"
               label={t('auth.devVerified')}
               style={{ alignSelf: 'center' }}
               onPress={() => {
-                signedInNeedsProfile(email);
+                mockNeedsProfile(email);
                 router.replace('/profile-setup');
               }}
             />
@@ -66,8 +67,8 @@ export default function VerifyEmail() {
         />
       </Text>
       {resent ? (
-        <Text variant="body/s" color="state/success" accessibilityLiveRegion="polite">
-          {t('auth.resent')}
+        <Text variant="body/s" color={resent === 'ok' ? 'state/success' : 'game/invalid'} accessibilityLiveRegion="polite">
+          {t(resent === 'ok' ? 'auth.resent' : 'auth.rateLimited')}
         </Text>
       ) : null}
     </Screen>

@@ -10,14 +10,14 @@ import { NavBar } from '@/components/navigation/nav-bar';
 import { Button } from '@/components/ui/button';
 import { Text } from '@/components/ui/text';
 import { TextField } from '@/components/ui/text-field';
-import { signUpWithEmail } from '@/features/auth/mock-auth-service';
+import { signUpWithEmail } from '@/features/auth/auth-service';
 import { PASSWORD_MIN, signUpSchema, type SignUpValues } from '@/features/auth/schemas';
 
 /** A4 · E-posta ile kayıt. */
 export default function EmailSignUp() {
   const { t } = useTranslation();
   const passwordRef = useRef<TextInputInstance>(null);
-  const { control, handleSubmit, formState } = useForm<SignUpValues>({
+  const { control, handleSubmit, setError, formState } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
     defaultValues: { email: '', password: '' },
   });
@@ -25,6 +25,8 @@ export default function EmailSignUp() {
   const onSubmit = handleSubmit(async ({ email, password }) => {
     const res = await signUpWithEmail(email, password);
     if (!res.error) router.push({ pathname: '/verify-email', params: { email } });
+    else if (res.error === 'emailInUse') setError('email', { message: 'auth.emailInUse' });
+    else setError('password', { message: res.error === 'rateLimited' ? 'auth.rateLimited' : 'auth.networkError' });
   });
 
   return (

@@ -1,7 +1,7 @@
 import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, useWindowDimensions, View } from 'react-native';
+import { Alert, StyleSheet, useWindowDimensions, View } from 'react-native';
 
 import { CameraScene } from '@/components/hud/camera-scene';
 import { CheckItem, HudIconButton, HudPanel, StartButton, type CheckState } from '@/components/hud/hud';
@@ -10,7 +10,10 @@ import { Button } from '@/components/ui/button';
 import { Tag } from '@/components/ui/tag';
 import { Text } from '@/components/ui/text';
 import { findAnyPlayable as findPlayable } from '@/features/custom/custom-store';
+import { useAttempt } from '@/features/game/attempt-store';
+import { startAttempt } from '@/features/game/game-service';
 import { useLandscape } from '@/features/play/use-orientation';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 // MOCK: doğrulama sonuçları BasketVision'dan gelecek (docs/06 §1, 3. adım).
 
@@ -33,6 +36,8 @@ export default function Verify() {
   const p = findPlayable(id ?? '');
   const { width, height } = useWindowDimensions();
   const [step, setStep] = useState(0);
+  const [starting, setStarting] = useState(false);
+  const setSession = useAttempt((s) => s.setSession);
   const warning = warn === '1';
 
   useEffect(() => {
@@ -51,6 +56,27 @@ export default function Verify() {
     { label: t('setup.vAngle'), state: step > 3 ? 'done' : 'pending' },
   ];
   const ready = checks.every((c) => c.state === 'done') && pre !== 'light';
+  const practice = Boolean(training) || pre === 'integrity';
+
+  // Tablolara girecek oyun sunucudan oturum alarak başlar; bağlantı yoksa antrenmana (docs/02 §7, B14).
+  const start = async () => {
+    if (practice || !isSupabaseConfigured) {
+      setSession(undefined);
+      router.replace({ pathname: '/play/game', params: practice ? { id: p.id, training: '1' } : { id: p.id } });
+      return;
+    }
+    setStarting(true);
+    const res = await startAttempt(p.id);
+    setStarting(false);
+    if (res.session) {
+      setSession(res.session);
+      router.replace({ pathname: '/play/game', params: { id: p.id } });
+    } else if (res.error === 'offline') {
+      router.replace({ pathname: '/play/training', params: { id: p.id, reason: 'offline' } });
+    } else {
+      Alert.alert(t('game.startFailedTitle'), t(res.error === 'rateLimited' ? 'auth.rateLimited' : 'auth.serverError'));
+    }
+  };
 
   return (
     <View style={styles.flex}>
@@ -86,8 +112,8 @@ export default function Verify() {
         ) : null}
         <StartButton
           label={t('setup.start')}
-          disabled={!ready}
-          onPress={() => router.replace({ pathname: '/play/game', params: training || pre === 'integrity' ? { id, training: '1' } : { id } })}
+          disabled={!ready || starting}
+          onPress={() => void start()}
         />
         {warning ? (
           <Button kind="text" label={t('setup.backToChallenge')} leadingIcon="arrow-left" onPress={() => router.dismissAll()} />

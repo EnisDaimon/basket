@@ -42,3 +42,8 @@ example
 # generated native folders
 /ios
 /android
+
+# local native build output (xcodebuild -derivedDataPath)
+/build-device/
+/build-*.log
+build-sim/

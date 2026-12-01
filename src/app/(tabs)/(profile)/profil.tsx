@@ -8,19 +8,34 @@ import { Icon } from '@/components/icon/icon';
 import { TopBar } from '@/components/navigation/top-bar';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
-import { HISTORY, ME } from '@/data/mock-profile';
+import { ME } from '@/data/mock-profile';
 import { findAnyPlayable } from '@/features/custom/custom-store';
 import { playableIcon } from '@/features/duels/format';
-import { useFriends } from '@/features/friends/friend-store';
+import { useFriends, useFriendsRefresh } from '@/features/friends/friend-store';
 import { useTheme } from '@/theme/theme-provider';
 
 import { Badges, BestScores, Totals } from '@/features/profile/profile-sections';
+import { useHistory, useMyBests, useTotals } from '@/features/game/player-data';
+import { useMe } from '@/features/profile/use-me';
+import { toBadge, useMyBadges, useMyCityRank } from '@/features/rankings/rankings-service';
+import { isSupabaseConfigured } from '@/lib/supabase';
+import type { Badge } from '@/data/mock-profile';
 
 /** E1 · Profil: kimlik, toplamlar, sezon rozetleri, en iyi skorlar, son oyunlar. */
 export default function MyProfile() {
   const { t } = useTranslation();
+  const me = useMe();
+  const totals = useTotals();
+  const bests = useMyBests();
+  const recent = useHistory().slice(0, 3);
+  const cityRank = useMyCityRank(isSupabaseConfigured);
+  const myBadges = useMyBadges(isSupabaseConfigured);
+  // Sezon rozetleri: en yeni 3 (C).
+  const badges: Badge[] = isSupabaseConfigured ? (myBadges ?? []).slice(0, 3).map(toBadge) : ME.badges;
+  const rankLabel = isSupabaseConfigured ? (cityRank != null ? ` · #${cityRank}` : '') : ` · #${ME.cityRank}`;
   const { colors } = useTheme();
   const friendCount = useFriends((s) => s.friendCount);
+  useFriendsRefresh();
   const requestCount = useFriends((s) => s.incoming.length);
 
   return (
@@ -35,9 +50,10 @@ export default function MyProfile() {
       />
       <ScrollView contentContainerStyle={styles.content}>
         <ProfileHeader
-          name={ME.name}
-          handle={ME.handle}
-          city={`${ME.city} · #${ME.cityRank}`}
+          avatarUri={me.avatarUri}
+          name={me.name}
+          handle={me.handle}
+          city={`${me.city}${rankLabel}`}
           actions={
             <>
               <Button kind="outline" fill label={t('profile.editProfile')} leadingIcon="edit" onPress={() => router.push('/settings/edit')} />
@@ -51,12 +67,13 @@ export default function MyProfile() {
             </>
           }
         />
-        <Totals totals={ME.totals} />
-        <Badges badges={ME.badges} />
-        <BestScores bests={ME.bests} />
+        <Totals totals={totals} />
+        <Badges badges={badges} />
+        <BestScores bests={bests} />
+        {recent.length ? (
         <View style={styles.gap8}>
           <SectionHeader title={t('profile.recentGames')} actionLabel={t('common.all')} onAction={() => router.push('/history')} />
-          {HISTORY.slice(0, 3).map((h) => {
+          {recent.map((h) => {
             const p = findAnyPlayable(h.playableId);
             if (!p) return null;
             const { icon, tone } = playableIcon(p);
@@ -75,6 +92,7 @@ export default function MyProfile() {
             );
           })}
         </View>
+        ) : null}
       </ScrollView>
     </View>
   );
