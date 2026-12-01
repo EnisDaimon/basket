@@ -1,4 +1,4 @@
-# Basket — Doküman Dizini
+# Swish — Doküman Dizini
 
 ## Dokümanlar
 

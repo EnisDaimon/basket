@@ -78,14 +78,14 @@
   },
   "setup": {
     "permissionTitle": "Şutlarını saymak için kamera gerekli",
-    "permissionBody": "Basket, şutlarını saymak için kamerayı kullanır. Görüntü telefonundan çıkmaz ve kaydedilmez.",
+    "permissionBody": "Swish, şutlarını saymak için kamerayı kullanır. Görüntü telefonundan çıkmaz ve kaydedilmez.",
     "permissionP1": "Bütün görüntü işleme telefonunda yapılır.",
     "permissionP2": "Video kaydedilmez, sunucuya görüntü gitmez.",
     "permissionP3": "Kamera yalnızca kurulum ve oyun sırasında açık.",
     "openCamera": "Kamerayı aç",
     "notNow": "Şimdi değil",
     "deniedTitle": "Kamera izni kapalı",
-    "deniedBody": "Kamera olmadan şutlarını sayamayız ve oyun başlatılamaz. Telefonunun Ayarlar'ından Basket için kamerayı aç.",
+    "deniedBody": "Kamera olmadan şutlarını sayamayız ve oyun başlatılamaz. Telefonunun Ayarlar'ından Swish için kamerayı aç.",
     "openSettings": "Ayarları aç",
     "scanTitle": "Saha tarama",
     "scanHint": "Telefonu potadan tepeye doğru yavaşça gezdir",
@@ -169,7 +169,7 @@
     "saveImage": "Görseli kaydet",
     "accuracyRecord": "%{{pct}} isabet · Yeni rekor",
     "downloadCta": "basket.app ile oyna",
-    "shareMessage": "Basket'te {{name}}: {{score}}",
+    "shareMessage": "Swish'te {{name}}: {{score}}",
     "saveDenied": "Kaydetmek için Fotoğraflar izni gerekiyor. Ayarlar'dan izin verebilirsin.",
     "saveFailed": "Görsel kaydedilemedi. Tekrar dene.",
     "openSettings": "Ayarları aç"
@@ -452,14 +452,14 @@
     "scanQr": "QR kod tara",
     "shareInvite": "Davet linki paylaş",
     "myQrTitle": "QR kodum",
-    "myQrCaption": "Arkadaşın Basket'te \"QR tara\" ile bu kodu okutsun.",
+    "myQrCaption": "Arkadaşın Swish'te \"QR tara\" ile bu kodu okutsun.",
     "shareLink": "Linki paylaş",
-    "inviteMessage": "Basket'te arkadaş olalım: {{link}}",
+    "inviteMessage": "Swish'te arkadaş olalım: {{link}}",
     "scanTitle": "QR tara",
     "scanHint": "Arkadaşının QR kodunu çerçeveye hizala",
     "scanNoPermission": "QR taramak için kamera izni gerekli.",
     "allowCamera": "Kameraya izin ver",
-    "invalidQr": "Bu bir Basket davet kodu değil.",
+    "invalidQr": "Bu bir Swish davet kodu değil.",
     "noResults": "Sonuç yok"
   },
   "settings": {
@@ -486,7 +486,7 @@
     "kvkk": "Aydınlatma metni",
     "signOut": "Çıkış yap",
     "deleteAccount": "Hesabı sil",
-    "version": "Basket · Sürüm {{version}}",
+    "version": "Swish · Sürüm {{version}}",
     "editTitle": "Profili düzenle",
     "changePhoto": "Fotoğrafı değiştir",
     "displayName": "Görünen ad",
@@ -666,7 +666,7 @@
   },
   "ageGate": {
     "title": "Şimdilik kayıt olamıyorsun",
-    "body": "Basket'i kullanmak için en az 13 yaşında olmalısın. Hesabın oluşturulmadı."
+    "body": "Swish'i kullanmak için en az 13 yaşında olmalısın. Hesabın oluşturulmadı."
   },
   "gallery": {
     "title": "Bileşenler",
@@ -729,7 +729,7 @@
     "offlineBanner": "Çevrimdışısın · Yalnızca antrenman modu, skorlar tablolara girmez",
     "playTraining": "Antrenmanla oyna",
     "updateTitle": "Güncelleme gerekli",
-    "updateBody": "Bu sürüm artık desteklenmiyor. Oynamaya devam etmek için Basket'i güncelle. Skorların ve liglerin hesabında duruyor.",
+    "updateBody": "Bu sürüm artık desteklenmiyor. Oynamaya devam etmek için Swish'i güncelle. Skorların ve liglerin hesabında duruyor.",
     "updateCta": "Mağazaya git",
     "errorTitle": "Bir şeyler ters gitti",
     "errorBody": "Bağlantını kontrol edip tekrar dene. Sorun sürerse Ayarlar > Yardım'dan bize yaz.",

@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Basket",
+    "name": "Swish",
     "slug": "basket",
     "version": "1.0.0",
     "orientation": "default",
@@ -8,7 +8,7 @@
     "scheme": "basket",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "icon": "./assets/expo.icon",
+      "icon": "./assets/images/icon.png",
       "bundleIdentifier": "app.basket",
       "usesAppleSignIn": true,
       "config": {
@@ -17,7 +17,7 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#111118",
+        "backgroundColor": "#0B0B0F",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "backgroundImage": "./assets/images/android-icon-background.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
@@ -34,12 +34,12 @@
       [
         "expo-splash-screen",
         {
-          "backgroundColor": "#111118",
+          "backgroundColor": "#0B0B0F",
           "image": "./assets/images/splash-logo.png",
           "imageWidth": 215,
           "dark": {
             "image": "./assets/images/splash-logo.png",
-            "backgroundColor": "#111118"
+            "backgroundColor": "#0B0B0F"
           },
           "resizeMode": "contain"
         }
@@ -57,8 +57,8 @@
       [
         "expo-media-library",
         {
-          "photosPermission": "Basket, fotoğraflarına yalnızca seçtiğin görseli kullanmak için erişir.",
-          "savePhotosPermission": "Basket, skor kartını fotoğraflarına kaydetmek için izin ister.",
+          "photosPermission": "Swish, fotoğraflarına yalnızca seçtiğin görseli kullanmak için erişir.",
+          "savePhotosPermission": "Swish, skor kartını fotoğraflarına kaydetmek için izin ister.",
           "granularPermissions": [
             "photo"
           ]

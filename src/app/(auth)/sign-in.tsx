@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { Alert, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Logo } from '@/components/brand/logo';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { SocialButton } from '@/components/ui/social-button';
@@ -58,10 +59,7 @@ export default function SignIn() {
   return (
     <View style={[styles.flex, { backgroundColor: colors['surface/base'], paddingTop: insets.top + 72, paddingBottom: Math.max(insets.bottom, 16) }]}>
       <View style={styles.head}>
-        <View style={styles.logo}>
-          <View style={[styles.accent, { backgroundColor: colors['brand/primary'] }]} />
-          <Text variant="title/l">Basket</Text>
-        </View>
+        <Logo height={40} />
         <Text variant="display" accessibilityRole="header">
           {t('auth.welcomeTitle')}
         </Text>
@@ -109,8 +107,6 @@ export default function SignIn() {
 const styles = StyleSheet.create({
   flex: { flex: 1, paddingHorizontal: 16, justifyContent: 'space-between' },
   head: { gap: 16, paddingHorizontal: 8 },
-  logo: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  accent: { width: 8, height: 24 },
   actions: { gap: 12 },
   center: { alignSelf: 'center' },
   link: { textDecorationLine: 'underline' },

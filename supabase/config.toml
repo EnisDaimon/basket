@@ -256,11 +256,11 @@ otp_expiry = 3600
 # Kod tabanlı doğrulama (link yok): şablonlar {{ .Token }} gösterir, uygulama verifyOtp çağırır.
 # Uzak projede panelden ayarlanır (Authentication › Emails); bu dosyalar kaynak metindir.
 [auth.email.template.confirmation]
-subject = "Basket doğrulama kodun"
+subject = "Swish doğrulama kodun"
 content_path = "./supabase/templates/confirmation.html"
 
 [auth.email.template.recovery]
-subject = "Basket şifre sıfırlama kodun"
+subject = "Swish şifre sıfırlama kodun"
 content_path = "./supabase/templates/recovery.html"
 
 # Uncomment to customize email template

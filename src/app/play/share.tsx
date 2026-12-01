@@ -95,7 +95,7 @@ export default function ShareCard() {
           <View style={styles.logo}>
             <View style={styles.accent} />
             <Text variant="title/l" style={styles.white}>
-              Basket
+              Swish
             </Text>
           </View>
           <Tag kind="brand" icon="flame" label={p.name} />
