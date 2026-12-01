@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 
@@ -5,6 +6,7 @@ import { LeaderboardRow } from '@/components/cards/leaderboard-row';
 import { SelectChip } from '@/components/ui/select-chip';
 import { CHALLENGES, TIME_ATTACKS } from '@/data/catalog';
 import type { Entry, Mode, Period } from '@/data/mock-rankings';
+import { avatarUrl } from '@/features/friends/social-service';
 
 /** Dönem ve görünüm seçicileri (docs/03 C-1: 4 seçici). View: "total" ya da tek challenge id. */
 export function TableSelectors(p: { mode: Mode; period: Period; view: string; onPeriod: (v: Period) => void; onView: (v: string) => void; right?: React.ReactNode }) {
@@ -33,6 +35,10 @@ export function TableSelectors(p: { mode: Mode; period: Period; view: string; on
   );
 }
 
+/** Satıra dokununca: kendi satırın Profil sekmesine, diğer oyuncular profil sayfasına. Gizli oyuncu açılmaz. */
+export const openEntry = (e: Pick<Entry, 'me' | 'handle' | 'hidden'>) =>
+  e.me ? () => router.navigate('/profil') : e.handle && !e.hidden ? () => router.push({ pathname: '/player/[handle]', params: { handle: e.handle! } }) : undefined;
+
 export function TableRows({ rows }: { rows: Entry[] }) {
   const { t } = useTranslation();
   return (
@@ -47,6 +53,8 @@ export function TableRows({ rows }: { rows: Entry[] }) {
           change={e.change}
           me={e.me}
           hidden={e.hidden}
+          avatarUri={avatarUrl(e.avatarPath)}
+          onPress={openEntry(e)}
         />
       ))}
     </View>

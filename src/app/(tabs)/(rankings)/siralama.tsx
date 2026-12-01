@@ -16,7 +16,7 @@ import { MOCK_PLAYER } from '@/data/mock-player';
 import { CITY_PLAYERS, CITY_TABLE, COUNTRY_TABLE, LEAGUES, ME_CITY, ME_COUNTRY, type Entry, type Mode, type Period, type Scope } from '@/data/mock-rankings';
 import { requirePremium } from '@/features/premium/premium-store';
 import { useMe } from '@/features/profile/use-me';
-import { TableRows, TableSelectors } from '@/features/rankings/leaderboard';
+import { openEntry, TableRows, TableSelectors } from '@/features/rankings/leaderboard';
 import { seasonInfo, useBoard, useMyLeagues, type LeagueSummary } from '@/features/rankings/rankings-service';
 import { useDemoEmpty } from '@/features/system/system-store';
 import { isSupabaseConfigured } from '@/lib/supabase';
@@ -167,7 +167,7 @@ function Rankings({ initialScope }: { initialScope: Scope }) {
         // Kendi satırın her zaman altta sabit (docs/03 C-1, 3. adım). Tabloda skorun yoksa bunu söyler.
         <View style={[styles.me, { backgroundColor: colors['surface/base'], borderTopColor: colors['border/subtle'] }]}>
           {mine ? (
-            <LeaderboardRow rank={mine.rank.toLocaleString('tr-TR')} name={mine.name} meta={t('rankings.games', { count: mine.games })} score={String(mine.score)} change={mine.change} me />
+            <LeaderboardRow rank={mine.rank.toLocaleString('tr-TR')} name={mine.name} meta={t('rankings.games', { count: mine.games })} score={String(mine.score)} change={mine.change} me onPress={openEntry(mine)} />
           ) : live && live_.board ? (
             <Text variant="body/s" color="text/tertiary" style={styles.notRanked}>
               {t('rankings.notRanked')}

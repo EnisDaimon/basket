@@ -14,6 +14,9 @@ export type Entry = {
   change?: number;
   hidden?: boolean;
   me?: boolean;
+  /** Profili açmak için (gerçek tablolar). Gizli oyuncuda ve sahte veride yok. */
+  handle?: string;
+  avatarPath?: string | null;
 };
 
 export const CITY_TABLE: Entry[] = [
