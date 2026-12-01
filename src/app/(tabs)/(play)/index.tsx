@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { lightForScheme } from '@/components/cards/court-art';
 import { DuelBanner, HeroChallengeCard, ModeCard, PromoBanner, UserGreetingCard } from '@/components/cards/home-cards';
 import { SessionRow } from '@/components/cards/session-row';
 import { Icon } from '@/components/icon/icon';
@@ -22,7 +23,8 @@ import { useTheme } from '@/theme/theme-provider';
 /** B1 · Oyna sekmesi: mod seçimi, öne çıkan challenge, son oynananlar. */
 export default function PlayHome() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
+  const { colors, scheme } = useTheme();
+  const promoLight = lightForScheme(scheme);
   const me = useMe();
   const bestOf = useBestLabel();
   const recent = useRecent(3);
@@ -107,7 +109,12 @@ export default function PlayHome() {
             onPress={() => router.push({ pathname: '/duel/[id]', params: { id: invite.id } })}
           />
         ) : null}
-        <PromoBanner eyebrow={t('home.promoEyebrow')} title={t('home.promoTitle')} />
+        <PromoBanner
+          light={promoLight}
+          eyebrow={t(promoLight === 'night' ? 'home.promoNightEyebrow' : 'home.promoDayEyebrow')}
+          title={t(promoLight === 'night' ? 'home.promoNightTitle' : 'home.promoDayTitle')}
+          onPress={() => router.push({ pathname: '/court-guide', params: { light: promoLight } })}
+        />
         {recent.length ? (
           <View style={styles.recent}>
             <SectionHeader title={t('home.recent')} actionLabel={t('common.all')} onAction={() => router.navigate('/history')} />

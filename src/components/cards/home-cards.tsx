@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg';
 
+import { CourtBackdrop, courtArt, type CourtLight } from '@/components/cards/court-art';
 import { Icon, type IconName } from '@/components/icon/icon';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -153,39 +154,24 @@ export function DuelBanner(p: { eyebrow: string; title: string; meta: string; ac
   );
 }
 
-/** Figma: Components / Promo Banner. Temadan bağımsız koyu (fotoğraf bandı). */
-export function PromoBanner(p: { eyebrow: string; title: string; onPress?: () => void }) {
-  // SVG'ye yüzde boyut verilince cihazda varsayılan boyuta düşüp kartı yarım kaplıyordu: kartın ölçülen boyutu verilir.
-  // Ölçüm gelene kadar arkadaki düz koyu zemin görünür (beyaz yazı hiçbir an açık zemine düşmez).
-  const [size, setSize] = useState<{ w: number; h: number }>();
+/** Figma: Components / Promo Banner. Temaya göre gece ya da gündüz sahası; dokununca Saha rehberi. */
+export function PromoBanner(p: { light: CourtLight; eyebrow: string; title: string; onPress?: () => void }) {
+  const art = courtArt[p.light];
   return (
-    <Card
-      onPress={p.onPress}
-      accessibilityLabel={`${p.eyebrow}: ${p.title}`}
-      style={styles.promo}
-      onLayout={(e) => setSize({ w: e.nativeEvent.layout.width, h: e.nativeEvent.layout.height })}
-    >
-      <View style={[StyleSheet.absoluteFill, styles.promoBase]} />
-      {size ? (
-        <Svg style={StyleSheet.absoluteFill} width={size.w} height={size.h}>
-          <Defs>
-            <LinearGradient id="pg" x1="0" y1="1" x2="0" y2="0">
-              <Stop offset="0" stopColor="#121217" stopOpacity={0.95} />
-              <Stop offset="1" stopColor="#334059" stopOpacity={0.6} />
-            </LinearGradient>
-          </Defs>
-          <Rect width={size.w} height={size.h} fill="url(#pg)" />
-        </Svg>
-      ) : null}
+    <Card onPress={p.onPress} accessibilityLabel={`${p.eyebrow}: ${p.title}`} style={styles.promo}>
+      <CourtBackdrop light={p.light} />
       <View style={styles.flex}>
-        <Text variant="label/s" style={{ color: '#C6FF3D' }}>
+        <Text variant="label/s" style={{ color: art.eyebrow }}>
           {p.eyebrow}
         </Text>
-        <Text variant="title/m" style={{ color: '#FFFFFF' }}>
+        <Text variant="title/m" style={{ color: art.text }}>
           {p.title}
         </Text>
       </View>
-      <Icon name="sun" size={24} rawColor="#FFFFFF" />
+      <View style={styles.rowCenter}>
+        <Icon name={art.icon} size={22} rawColor={art.text} />
+        <Icon name="chevron-right" size={22} rawColor={art.text} />
+      </View>
     </Card>
   );
 }
@@ -211,6 +197,5 @@ const styles = StyleSheet.create({
   duelBar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 6 },
   duelLeft: { flexDirection: 'row', alignItems: 'center', gap: 12, flex: 1 },
   duelBtn: { minHeight: 44, paddingHorizontal: 16 },
-  promoBase: { backgroundColor: '#111118' },
   promo: { height: 112, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', padding: 16, overflow: 'hidden', borderWidth: 0 },
 });

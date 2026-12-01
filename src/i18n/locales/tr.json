@@ -40,8 +40,10 @@
     "duelEyebrow": "Meydan okuma",
     "duelTitle": "{{name}} seni çağırıyor",
     "accept": "Kabul et",
-    "promoEyebrow": "Gece antrenmanı",
-    "promoTitle": "Karanlıkta isabet",
+    "promoNightEyebrow": "Gece antrenmanı",
+    "promoNightTitle": "Karanlıkta isabet",
+    "promoDayEyebrow": "Gündüz antrenmanı",
+    "promoDayTitle": "Gün ışığında isabet",
     "recent": "Son oynananlar"
   },
   "catalog": {
@@ -262,7 +264,6 @@
     "sendFailed": "Düello gönderilemedi.",
     "noFriends": "Düello göndermek için önce arkadaş ekle.",
     "loadFailed": "Düello yüklenemedi.",
-
     "title": "Düellolar",
     "tabIncoming": "Gelen · {{count}}",
     "tabActive": "Aktif · {{count}}",
@@ -455,7 +456,6 @@
     "restoreTitle": "Hesabın silinmek üzere",
     "restoreBody": "Hesabını silme talebinde bulundun. Geri almak istersen hesabın yeniden açılır; lig üyelikleri ve arkadaşlıklar geri gelmez.",
     "restore": "Hesabımı geri al",
-
     "title": "Ayarlar",
     "account": "Hesap",
     "editProfile": "Profili düzenle",
@@ -737,5 +737,96 @@
     "devNotif": "Bildirim izni soruldu",
     "devError": "Hata ekranını göster",
     "preLightTitle": "Oyun başlatılamaz"
+  },
+  "courtGuide": {
+    "title": "Saha rehberi",
+    "night": "Gece",
+    "day": "Gündüz",
+    "setupTitle": "Kurulum",
+    "watchTitle": "Dikkat et",
+    "checkTitle": "Başlamadan önce",
+    "checkDone": "Hazırsın. İyi şutlar!",
+    "checkProgress": "{{done}}/{{total}} hazır",
+    "cta": "Challenge seç",
+    "modes": {
+      "night": {
+        "eyebrow": "Gece antrenmanı",
+        "heading": "Karanlıkta isabet",
+        "intro": "Projektör altında da her şutun sayılır. Birkaç ayarla kamera çemberi gündüz gibi net görür.",
+        "steps": [
+          {
+            "title": "Işığı arkana al",
+            "body": "Projektör telefonun arkasında ya da yanında olsun. Işığa karşı çekersen çember parlamada kaybolur."
+          },
+          {
+            "title": "Çember en aydınlık yer olsun",
+            "body": "Çember ve file kadrajda net görünmeli. Çember karanlıkta kalıyorsa telefonu daha aydınlık bir açıya taşı."
+          },
+          {
+            "title": "Telefonu sabitle",
+            "body": "Az ışıkta en küçük titreme görüntüyü bulanıklaştırır. Tripod ya da sabit bir yüzey kullan."
+          }
+        ],
+        "tips": [
+          {
+            "icon": "lightbulb",
+            "body": "Işık yetersizse oyun başlamaz, uygulama seni uyarır."
+          },
+          {
+            "icon": "eye",
+            "body": "Kameranın emin olamadığı şutlar ıska sayılır. Bunlar sık olursa ortamı iyileştirmen istenir."
+          },
+          {
+            "icon": "battery-low",
+            "body": "Kamera gece daha çok pil harcar. Başlamadan önce şarjını kontrol et."
+          }
+        ],
+        "checks": [
+          "Projektör açık",
+          "Çember kadrajda net görünüyor",
+          "Telefon sabit duruyor",
+          "Pil %30'un üstünde"
+        ]
+      },
+      "day": {
+        "eyebrow": "Gündüz antrenmanı",
+        "heading": "Gün ışığında isabet",
+        "intro": "Gün ışığı kamera için en iyi koşul. Güneşin yönüne ve telefonun ısısına dikkat etmen yeterli.",
+        "steps": [
+          {
+            "title": "Güneşi arkana al",
+            "body": "Kamera güneşe bakarsa çember karanlık bir gölgeye döner. Güneş telefonun arkasında ya da yanında olsun."
+          },
+          {
+            "title": "Kadrajı sade tut",
+            "body": "Çemberin arkasında yürüyen insanlar ya da hareket eden araçlar az olsun. Kamera topa odaklansın."
+          },
+          {
+            "title": "Telefonu gölgede tut",
+            "body": "Doğrudan güneşte telefon ısınır ve kamera yavaşlar. Telefonu gölgede bir yere koy."
+          }
+        ],
+        "tips": [
+          {
+            "icon": "sun",
+            "body": "Öğle güneşinde file gölgesi zemine düşer. Gölge kadrajda çembere karışmasın."
+          },
+          {
+            "icon": "eye",
+            "body": "Kameranın emin olamadığı şutlar ıska sayılır. Bunlar sık olursa ortamı iyileştirmen istenir."
+          },
+          {
+            "icon": "smartphone",
+            "body": "Ekranı görmekte zorlanırsan parlaklığı artır, ama pilin daha hızlı biter."
+          }
+        ],
+        "checks": [
+          "Güneş arkamda",
+          "Çember kadrajda net görünüyor",
+          "Telefon gölgede",
+          "Pil %30'un üstünde"
+        ]
+      }
+    }
   }
 }
