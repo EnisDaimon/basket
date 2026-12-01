@@ -1153,6 +1153,7 @@ export type Database = {
           rank: number
           score: number
           user_id: string
+          username: string
         }[]
       }
       league_detail: { Args: { p_league: string }; Returns: Json }

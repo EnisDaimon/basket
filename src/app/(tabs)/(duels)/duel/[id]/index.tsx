@@ -18,6 +18,7 @@ import { findAnyPlayable } from '@/features/custom/custom-store';
 import { useDuels } from '@/features/duels/duel-store';
 import { duelTime } from '@/features/duels/format';
 import { useDuelTick } from '@/features/realtime/live-store';
+import { openEntry } from '@/features/rankings/leaderboard';
 import { mmss } from '@/features/play/format';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-provider';
@@ -115,6 +116,7 @@ function Detail({ duel, p }: { duel: Duel; p: Playable }) {
               score={x.best ?? '—'}
               me={x.me}
               hidden={!x.best}
+              onPress={openEntry({ me: x.me, handle: x.handle })}
             />
           ))}
         </View>

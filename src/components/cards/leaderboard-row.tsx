@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next';
-import { StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { Icon } from '@/components/icon/icon';
 import { Avatar } from '@/components/ui/avatar';
@@ -7,24 +7,38 @@ import { Text } from '@/components/ui/text';
 import { useTheme } from '@/theme/theme-provider';
 import type { ColorToken } from '@/theme/tokens';
 
-type Props = { rank: number | string; name: string; meta: string; score: string; change?: number; me?: boolean; hidden?: boolean };
+type Props = {
+  rank: number | string;
+  name: string;
+  meta: string;
+  score: string;
+  change?: number;
+  me?: boolean;
+  hidden?: boolean;
+  avatarUri?: string | null;
+  /** Verilirse satır dokunulabilir (oyuncu profili). */
+  onPress?: () => void;
+};
 
 const MEDAL: Record<number, ColorToken> = { 1: 'rank/gold', 2: 'rank/silver', 3: 'rank/bronze' };
 
 /** Figma: Components / Leaderboard Row (Gold / Silver / Bronze / Default / Me). */
-export function LeaderboardRow({ rank, name, meta, score, change, me = false, hidden = false }: Props) {
+export function LeaderboardRow({ rank, name, meta, score, change, me = false, hidden = false, avatarUri, onPress }: Props) {
   const { colors } = useTheme();
   const medal = typeof rank === 'number' && !me ? MEDAL[rank] : undefined;
   const { t } = useTranslation();
   const changeLabel = change ? (change > 0 ? t('rankings.up', { count: change }) : t('rankings.down', { count: -change })) : '';
   const base = t('rankings.rowA11y', { rank, name, score });
   return (
-    <View
+    <Pressable
+      disabled={!onPress}
+      accessibilityRole={onPress ? 'button' : undefined}
       accessibilityLabel={changeLabel ? `${base}, ${changeLabel}` : base}
-      style={[
+      onPress={onPress}
+      style={({ pressed }) => [
         styles.row,
         {
-          backgroundColor: me ? colors['rank/me'] : colors['surface/raised'],
+          backgroundColor: pressed ? colors['surface/sunken'] : me ? colors['rank/me'] : colors['surface/raised'],
           borderColor: me ? colors['brand/primary'] : colors['border/subtle'],
           borderWidth: me ? 1.5 : 1,
         },
@@ -34,7 +48,7 @@ export function LeaderboardRow({ rank, name, meta, score, change, me = false, hi
           {String(rank)}
         </Text>
       </View>
-      <Avatar size={36} hidden={hidden} me={me} />
+      <Avatar size={36} hidden={hidden} me={me} uri={avatarUri} />
       <View style={styles.text}>
         <Text variant="body/l" color={hidden ? 'text/tertiary' : 'text/primary'} numberOfLines={1}>
           {name}
@@ -56,7 +70,7 @@ export function LeaderboardRow({ rank, name, meta, score, change, me = false, hi
           </View>
         ) : null}
       </View>
-    </View>
+    </Pressable>
   );
 }
 

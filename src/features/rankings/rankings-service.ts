@@ -70,6 +70,8 @@ export async function fetchBoard(q: BoardQuery, names: { me: string; hidden: str
     change: r.change ?? undefined,
     hidden: r.hidden,
     me: r.is_me,
+    handle: r.username ?? undefined,
+    avatarPath: r.avatar_path,
   }));
   const me: Entry | undefined =
     p.rank != null ? { rank: p.rank, name: names.me, games: p.games, score: p.score ?? 0, change: p.change ?? undefined, me: true } : undefined;
