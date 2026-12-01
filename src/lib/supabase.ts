@@ -17,7 +17,8 @@ export const supabase: SupabaseClient<Database> | null = isSupabaseConfigured
   ? createClient<Database>(url!, key!, {
       auth: {
         // Oturum cihazda expo-sqlite localStorage'da (docs.expo.dev/guides/using-supabase, Kas 2026).
-        storage: localStorage,
+        // EAS sunucu paketi Node'da çalışır; orada localStorage yok.
+        storage: typeof localStorage !== 'undefined' ? localStorage : undefined,
         autoRefreshToken: true,
         persistSession: true,
         detectSessionInUrl: false,
