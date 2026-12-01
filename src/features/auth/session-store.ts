@@ -39,6 +39,10 @@ type SessionState = {
   /** 13 yaş altı denemesinden sonra aynı cihazda 24 saat kayıt engeli (docs/08 §5). */
   ageBlockedUntil?: number;
   markOnboardingSeen: () => void;
+  /** Yalnızca geliştirme: karşılama sayfalarını yeniden göstermek için. */
+  resetOnboarding: () => void;
+  /** Yalnızca geliştirme: 24 saatlik yaş engelini kaldırır. */
+  clearAgeBlock: () => void;
   /** Oturumu ve profili yeniden okur; yeni durumu döner. */
   refresh: () => Promise<SessionStatus>;
   completeProfile: (profile: Profile) => Promise<{ error?: ProfileError }>;
@@ -50,11 +54,23 @@ type SessionState = {
   mockNeedsProfile: (email?: string) => void;
 };
 
-// TODO: onboardingSeen ve ageBlockedUntil cihazda kalıcı saklanacak (expo-sqlite kv-store).
+// Karşılama ve yaş engeli cihaza bağlı: oturumdan bağımsız, çıkışta silinmez (docs/08 §5: engel aynı cihazda 24 saat).
 export const useSession = create<SessionState>((set, get) => ({
   status: isSupabaseConfigured ? 'loading' : 'signedOut',
-  onboardingSeen: false,
-  markOnboardingSeen: () => set({ onboardingSeen: true }),
+  onboardingSeen: readDevice(ONBOARDING_KEY) === '1',
+  ageBlockedUntil: Number(readDevice(AGE_BLOCK_KEY)) || undefined,
+  markOnboardingSeen: () => {
+    writeDevice(ONBOARDING_KEY, '1');
+    set({ onboardingSeen: true });
+  },
+  resetOnboarding: () => {
+    writeDevice(ONBOARDING_KEY, null);
+    set({ onboardingSeen: false });
+  },
+  clearAgeBlock: () => {
+    writeDevice(AGE_BLOCK_KEY, null);
+    set({ ageBlockedUntil: undefined });
+  },
 
   refresh: async () => {
     if (!supabase) return get().status;
@@ -120,7 +136,9 @@ export const useSession = create<SessionState>((set, get) => ({
     // 13 yaş altı: profil oluşturulmaz, oturum kapatılır (docs/08 §5).
     // TODO(supabase): profilsiz auth kullanıcısının silinmesi (delete-account fonksiyonu, E bölümü).
     if (supabase) await supabase.auth.signOut();
-    set({ status: 'signedOut', profile: undefined, email: undefined, userId: undefined, ageBlockedUntil: Date.now() + 24 * 60 * 60 * 1000 });
+    const until = Date.now() + 24 * 60 * 60 * 1000;
+    writeDevice(AGE_BLOCK_KEY, String(until));
+    set({ status: 'signedOut', profile: undefined, email: undefined, userId: undefined, ageBlockedUntil: until });
   },
 
   signOut: async () => {
@@ -147,6 +165,26 @@ if (supabase) {
 }
 
 const CACHE_KEY = 'basket.profile';
+const ONBOARDING_KEY = 'basket.onboardingSeen';
+const AGE_BLOCK_KEY = 'basket.ageBlockedUntil';
+
+/** Cihaz ayarları (expo-sqlite localStorage, eşzamanlı): ilk ekran açılmadan okunabilir. */
+function readDevice(key: string): string | null {
+  try {
+    return localStorage.getItem(key);
+  } catch {
+    return null;
+  }
+}
+
+function writeDevice(key: string, value: string | null) {
+  try {
+    if (value == null) localStorage.removeItem(key);
+    else localStorage.setItem(key, value);
+  } catch {
+    // Yazılamazsa yalnızca bu oturumda geçerli kalır.
+  }
+}
 
 function readCachedProfile(userId: string): Profile | undefined {
   try {
