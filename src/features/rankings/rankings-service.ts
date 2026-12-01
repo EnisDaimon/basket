@@ -7,7 +7,7 @@ import { supabase } from '@/lib/supabase';
 
 // Sıralama ve lig verisi (docs/02 §5–§6). Hepsi yetkili RPC'ler; tablolara doğrudan erişim yok.
 
-export type RankError = 'premiumRequired' | 'rateLimited' | 'leagueFull' | 'invalidInvite' | 'notMember' | 'ownerCannotLeave' | 'network';
+export type RankError = 'premiumRequired' | 'rateLimited' | 'leagueFull' | 'invalidInvite' | 'notMember' | 'ownerCannotLeave' | 'notFriend' | 'network';
 
 const CODES: Record<string, RankError> = {
   premium_required: 'premiumRequired',
@@ -17,6 +17,7 @@ const CODES: Record<string, RankError> = {
   not_member: 'notMember',
   not_owner: 'notMember',
   owner_cannot_leave: 'ownerCannotLeave',
+  not_friend: 'notFriend',
 };
 
 /** Postgres'in raise ettiği kısa kodu (ör. premium_required) uygulama hatasına çevirir. */
@@ -225,6 +226,64 @@ export async function previewInvite(code: string): Promise<{ data?: InvitePrevie
   const d = res.data as unknown as { valid: boolean; league_id: string; name: string; owner: string; members: number; max: number; full: boolean; member: boolean };
   return { data: d.valid ? { valid: true, leagueId: d.league_id, name: d.name, owner: d.owner, members: d.members, max: d.max, full: d.full, member: d.member } : { valid: false } };
 }
+
+// ---------------------------------------------------------------- arkadaşı lige davet (C5, C6) ve gelen davetler
+export type LeagueCandidate = { username: string; name: string; invited: boolean; invitedAt: string | null };
+export type IncomingLeagueInvite = { leagueId: string; name: string; inviter: string; members: number };
+
+/** Kurucunun arkadaşları (lig üyesi olmayanlar) ve davet durumları. Davet listesi değişince realtime ile tazelenir. */
+export function useLeagueCandidates(id: string, enabled: boolean) {
+  const [state, setState] = useState<{ candidates?: LeagueCandidate[]; error?: RankError }>({});
+  const [version, setVersion] = useState(0);
+  const tick = useLeagueTick();
+  useFocusEffect(
+    useCallback(() => {
+      if (!enabled || !supabase) return;
+      let cancelled = false;
+      void supabase.rpc('league_invite_candidates', { p_league: id }).then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) return setState({ error: toError(error) });
+        setState({ candidates: data.map((c) => ({ username: c.username, name: c.name, invited: c.invited, invitedAt: c.invited_at })) });
+      });
+      return () => {
+        cancelled = true;
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- version: reload(), tick: realtime
+    }, [id, enabled, version, tick]),
+  );
+  return { ...state, reload: () => setVersion((v) => v + 1) };
+}
+
+/** Bana gelen lig davetleri (Ligler sekmesi). Push bildirimi gelmese de davet burada görünür. */
+export function useIncomingLeagueInvites(enabled: boolean) {
+  const [state, setState] = useState<{ invites?: IncomingLeagueInvite[]; error?: RankError }>({});
+  const [version, setVersion] = useState(0);
+  const tick = useLeagueTick();
+  useFocusEffect(
+    useCallback(() => {
+      if (!enabled || !supabase) return;
+      let cancelled = false;
+      void supabase.rpc('my_league_invites').then(({ data, error }) => {
+        if (cancelled) return;
+        if (error) return setState({ error: toError(error) });
+        setState({ invites: data.map((i) => ({ leagueId: i.league_id, name: i.name, inviter: i.inviter, members: i.members })) });
+      });
+      return () => {
+        cancelled = true;
+      };
+      // eslint-disable-next-line react-hooks/exhaustive-deps -- version: reload(), tick: realtime
+    }, [enabled, version, tick]),
+  );
+  return { ...state, reload: () => setVersion((v) => v + 1) };
+}
+
+export const inviteFriendToLeague = (id: string, username: string) => call(db().rpc('invite_friend_to_league', { p_league: id, p_username: username }));
+export const cancelLeagueFriendInvite = (id: string, username: string) => call(db().rpc('cancel_league_friend_invite', { p_league: id, p_username: username }));
+export const acceptLeagueInvite = (id: string) => call(db().rpc('accept_league_invite', { p_league: id }));
+export const declineLeagueInvite = (id: string) => call(db().rpc('decline_league_invite', { p_league: id }));
+
+/** "3 gün önce" için tam gün sayısı (en az 0). */
+export const daysSince = (iso: string | null) => (iso ? Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 86_400_000)) : 0);
 
 // ---------------------------------------------------------------- rozetler (E1)
 export type MyBadge = { period: string; board: string; rank: number; city: string | null };

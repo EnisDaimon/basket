@@ -1,5 +1,5 @@
 import * as Clipboard from 'expo-clipboard';
-import { Redirect, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, Share, StyleSheet, View } from 'react-native';
@@ -14,11 +14,11 @@ import { Card } from '@/components/ui/card';
 import { SectionHeader } from '@/components/ui/section-header';
 import { Text } from '@/components/ui/text';
 import { FRIENDS, LEAGUES } from '@/data/mock-rankings';
-import { inviteLink, leagueInviteCode, useLeague } from '@/features/rankings/rankings-service';
+import { inviteFriendToLeague, inviteLink, leagueInviteCode, useLeague, useLeagueCandidates } from '@/features/rankings/rankings-service';
 import { isSupabaseConfigured } from '@/lib/supabase';
 import { useTheme } from '@/theme/theme-provider';
 
-/** C5 · Lig daveti: QR göster, davet linki (basket.app/l/<kod>), arkadaş listesinden davet. */
+/** C5 · Lig daveti: QR göster, davet linki (basket.app/l/<kod>), arkadaş listesinden davet (kurucu). */
 export default function Invite() {
   const { t } = useTranslation();
   const { colors } = useTheme();
@@ -98,28 +98,98 @@ export default function Invite() {
         onPress={() => void Share.share({ message: t('rankings.shareMessage', { name: leagueName, link: `https://${link}` }) })}
       />
 
-      <View style={styles.gap6}>
-        <SectionHeader title={t('rankings.friends')} />
-        {/* TODO(E): arkadaş listesinden davet (friendships). */}
-        {live ? (
-          <Text variant="body/s" color="text/tertiary">
-            {t('rankings.friendsSoon')}
-          </Text>
-        ) : null}
-        {(live ? [] : FRIENDS).map((f) => (
-          <MemberRow
-            key={f.name}
-            name={f.name}
-            meta={invited[f.name] ? t('rankings.invited') : f.handle}
-            action={
-              invited[f.name]
-                ? { icon: 'check', label: t('rankings.invited'), color: 'state/success', onPress: () => {} }
-                : { icon: 'add', label: t('rankings.inviteFriend', { name: f.name }), color: 'text/primary', onPress: () => setInvited((s) => ({ ...s, [f.name]: true })) }
-            }
-          />
-        ))}
-      </View>
+      {/* Arkadaşa doğrudan davet yalnızca kurucuda (invite_friend_to_league); üyeler link ve QR paylaşır. */}
+      {!live || real.league?.owned ? (
+        <View style={styles.gap6}>
+          <SectionHeader title={t('rankings.friends')} />
+          {live ? (
+            <LiveFriends leagueId={id} />
+          ) : (
+            FRIENDS.map((f) => (
+              <MemberRow
+                key={f.name}
+                name={f.name}
+                meta={invited[f.name] ? t('rankings.invited') : f.handle}
+                action={
+                  invited[f.name]
+                    ? { icon: 'check', label: t('rankings.invited'), color: 'state/success', onPress: () => {} }
+                    : { icon: 'add', label: t('rankings.inviteFriend', { name: f.name }), color: 'text/primary', onPress: () => setInvited((s) => ({ ...s, [f.name]: true })) }
+                }
+              />
+            ))
+          )}
+        </View>
+      ) : null}
     </Screen>
+  );
+}
+
+/** Kurucunun lige üye olmayan arkadaşları: dokununca davet gider (bildirim + Ligler sekmesinde davet). */
+function LiveFriends({ leagueId }: { leagueId: string }) {
+  const { t } = useTranslation();
+  const { colors } = useTheme();
+  const { candidates, error, reload } = useLeagueCandidates(leagueId, true);
+  const [sending, setSending] = useState<string>();
+  const [failed, setFailed] = useState(false);
+
+  if (error) {
+    return (
+      <Text variant="body/s" color="game/invalid">
+        {t('rankings.inviteFailed')}
+      </Text>
+    );
+  }
+  if (!candidates) return <ActivityIndicator color={colors['brand/primary']} />;
+  if (!candidates.length) {
+    return (
+      <View style={styles.gap6}>
+        <Text variant="body/s" color="text/tertiary">
+          {t('rankings.noFriendsToInvite')}
+        </Text>
+        <Button kind="outline" label={t('rankings.addFriends')} leadingIcon="user-add" onPress={() => router.push('/friends/add')} />
+      </View>
+    );
+  }
+
+  const invite = async (username: string) => {
+    setSending(username);
+    setFailed(false);
+    const res = await inviteFriendToLeague(leagueId, username);
+    setSending(undefined);
+    if (res.error) setFailed(true);
+    reload();
+  };
+
+  return (
+    <>
+      {candidates.map((f) => (
+        <MemberRow
+          key={f.username}
+          name={f.name}
+          meta={f.invited ? t('rankings.invited') : `@${f.username}`}
+          metaColor={f.invited ? 'state/success' : undefined}
+          action={
+            f.invited
+              ? { icon: 'check', label: t('rankings.invited'), color: 'state/success', onPress: () => {} }
+              : {
+                  icon: sending === f.username ? 'loader' : 'add',
+                  label: t('rankings.inviteFriend', { name: f.name }),
+                  color: 'text/primary',
+                  onPress: () => void (sending ? undefined : invite(f.username)),
+                }
+          }
+        />
+      ))}
+      {failed ? (
+        <Text variant="body/s" color="game/invalid" accessibilityLiveRegion="polite">
+          {t('rankings.inviteFailed')}
+        </Text>
+      ) : (
+        <Text variant="body/s" color="text/tertiary">
+          {t('rankings.inviteNotice')}
+        </Text>
+      )}
+    </>
   );
 }
 

@@ -1157,6 +1157,18 @@ export type Database = {
         }[]
       }
       league_detail: { Args: { p_league: string }; Returns: Json }
+      my_league_invites: {
+        Args: never
+        Returns: {
+          invited_at: string
+          inviter: string
+          league_id: string
+          members: number
+          name: string
+        }[]
+      }
+      accept_league_invite: { Args: { p_league: string }; Returns: string }
+      decline_league_invite: { Args: { p_league: string }; Returns: undefined }
       league_invite_candidates: {
         Args: { p_league: string }
         Returns: {
