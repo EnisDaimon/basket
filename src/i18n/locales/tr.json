@@ -154,7 +154,7 @@
     "rankNew": "Tabloya girdin · Bu sezon",
     "breakdown": "Bölge dökümü",
     "saving": "Kaydediliyor…",
-    "saved": "Kaydedildi · Tablolara eklendi",
+    "saved": "Skor kartı fotoğraflarına kaydedildi.",
     "pending": "Bağlantı gelince kaydedilecek. 2 saat içinde gönderilemezse antrenman olarak kaydedilir.",
     "review": "Skorun inceleniyor. Kısa süre içinde tablolara eklenecek, sonucu bildirimle haber vereceğiz.",
     "training": "Antrenman · Bu skor tablolara ve düellolara girmez, yalnızca geçmişinde kalır.",
@@ -169,7 +169,10 @@
     "saveImage": "Görseli kaydet",
     "accuracyRecord": "%{{pct}} isabet · Yeni rekor",
     "downloadCta": "basket.app ile oyna",
-    "shareMessage": "Basket'te {{name}}: {{score}}"
+    "shareMessage": "Basket'te {{name}}: {{score}}",
+    "saveDenied": "Kaydetmek için Fotoğraflar izni gerekiyor. Ayarlar'dan izin verebilirsin.",
+    "saveFailed": "Görsel kaydedilemedi. Tekrar dene.",
+    "openSettings": "Ayarları aç"
   },
   "rankings": {
     "title": "Sıralama",

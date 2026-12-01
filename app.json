@@ -53,7 +53,17 @@
           "defaultChannel": "default"
         }
       ],
-      "expo-apple-authentication"
+      "expo-apple-authentication",
+      [
+        "expo-media-library",
+        {
+          "photosPermission": "Basket, fotoğraflarına yalnızca seçtiğin görseli kullanmak için erişir.",
+          "savePhotosPermission": "Basket, skor kartını fotoğraflarına kaydetmek için izin ister.",
+          "granularPermissions": [
+            "photo"
+          ]
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
