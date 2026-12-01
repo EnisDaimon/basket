@@ -13,10 +13,16 @@ export const passwordSchema = z.string().min(PASSWORD_MIN, { error: 'auth.passwo
 export const signUpSchema = z.object({ email: emailSchema, password: passwordSchema });
 export const signInSchema = z.object({ email: emailSchema, password: z.string().min(1, { error: 'profileSetup.required' }) });
 export const resetSchema = z.object({ email: emailSchema });
+/** E-postadaki tek kullanımlık kod. Supabase ayarına göre 6–10 hane (varsayılan 6). */
+export const otpSchema = z.string().regex(/^\d{6,10}$/, { error: 'auth.codeInvalid' });
+export const resetCodeSchema = z.object({ code: otpSchema, password: passwordSchema });
+export const verifyCodeSchema = z.object({ code: otpSchema });
 
 export type SignUpValues = z.infer<typeof signUpSchema>;
 export type SignInValues = z.infer<typeof signInSchema>;
 export type ResetValues = z.infer<typeof resetSchema>;
+export type ResetCodeValues = z.infer<typeof resetCodeSchema>;
+export type VerifyCodeValues = z.infer<typeof verifyCodeSchema>;
 
 /** Tam yıl olarak yaş. */
 export function ageOn(birth: Date, today = new Date()) {

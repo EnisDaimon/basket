@@ -10,7 +10,7 @@ import * as mock from './mock-auth-service';
 
 // Supabase Auth (docs/02 §3.5). .env yoksa aynı imzalı sahte servise düşer.
 
-export type AuthError = mock.AuthError | 'emailNotConfirmed' | 'unavailable' | 'rateLimited' | 'cancelled';
+export type AuthError = mock.AuthError | 'emailNotConfirmed' | 'unavailable' | 'rateLimited' | 'cancelled' | 'codeInvalid' | 'samePassword' | 'weakPassword';
 
 /**
  * Doğrulama ve sıfırlama linklerinin döneceği adres. Expo Go'da exp://…/--/auth/callback, derlemede basket://auth/callback.
@@ -26,6 +26,9 @@ function mapError(e: { message?: string; code?: string; status?: number } | null
   if (code === 'email_not_confirmed') return 'emailNotConfirmed';
   if (code === 'user_already_exists' || code === 'email_exists') return 'emailInUse';
   if (code.startsWith('over_') || e.status === 429) return 'rateLimited';
+  if (code === 'otp_expired' || code === 'otp_disabled' || code === 'validation_failed') return 'codeInvalid';
+  if (code === 'same_password') return 'samePassword';
+  if (code === 'weak_password') return 'weakPassword';
   return 'network';
 }
 
@@ -101,10 +104,33 @@ export type SendResult = { error?: 'rateLimited' };
 const sendResult = (error: { code?: string; status?: number } | null): SendResult =>
   error && mapError(error) === 'rateLimited' ? { error: 'rateLimited' } : {};
 
+/** Şifre sıfırlama e-postası: içinde 6 haneli kod var (Supabase "Reset Password" şablonu, supabase/templates/recovery.html). */
 export async function sendPasswordReset(email: string): Promise<SendResult> {
   if (!supabase) return mock.sendPasswordReset(email).then(() => ({}));
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: authCallbackUrl() });
   return sendResult(error);
+}
+
+/**
+ * E-postadaki kodla doğrula: 'signup' kayıt doğrulaması (A7), 'recovery' şifre sıfırlama (A6).
+ * Link yerine kod: Gmail'in link tarayıcısı tek kullanımlık linki önceden açıp tüketemez, e-posta başka cihazda da açılabilir.
+ * Başarılıysa oturum açılır.
+ */
+export async function verifyEmailCode(email: string, code: string, type: 'signup' | 'recovery'): Promise<{ error?: AuthError }> {
+  if (!supabase) return {};
+  const { error } = await supabase.auth.verifyOtp({ email: email.trim().toLowerCase(), token: code, type });
+  if (!error) return {};
+  // Yanlış/eski kod 403 döner; kodu ayrıca belirtilmeyebilir.
+  return { error: error.status === 403 ? 'codeInvalid' : mapError(error) };
+}
+
+/** Kodla oturum açıp hemen yeni şifreyi kaydeder (A6 devamı). Kod hatalıysa şifre değişmez. */
+export async function resetPasswordWithCode(email: string, code: string, password: string): Promise<{ error?: AuthError; stage?: 'code' | 'password' }> {
+  if (!supabase) return {};
+  const verified = await verifyEmailCode(email, code, 'recovery');
+  if (verified.error) return { error: verified.error, stage: 'code' };
+  const updated = await updatePassword(password);
+  return updated.error ? { error: updated.error, stage: 'password' } : {};
 }
 
 export async function updatePassword(password: string): Promise<{ error?: AuthError }> {

@@ -55,6 +55,7 @@ function RootStack() {
         {/* Link dönüşleri her oturum durumunda açılabilir. */}
         <Stack.Screen name="auth/callback" />
         <Stack.Screen name="auth/new-password" />
+        <Stack.Screen name="auth/reset-code" />
         <Stack.Screen name="dev-login" />
       </Stack>
     </>

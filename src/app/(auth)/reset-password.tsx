@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
@@ -11,7 +12,7 @@ import { TextField } from '@/components/ui/text-field';
 import { sendPasswordReset } from '@/features/auth/auth-service';
 import { resetSchema, type ResetValues } from '@/features/auth/schemas';
 
-/** A6 · Şifre sıfırlama. */
+/** A6 · Şifre sıfırlama: e-posta → 6 haneli kod gönderilir → kod + yeni şifre (auth/reset-code). */
 export default function ResetPassword() {
   const { t } = useTranslation();
   const [sent, setSent] = useState(false);
@@ -22,6 +23,8 @@ export default function ResetPassword() {
     const res = await sendPasswordReset(email);
     setLimited(res.error === 'rateLimited');
     setSent(!res.error);
+    // Kod e-postada: kod + yeni şifre ekranına geç (sahte modda da akış aynı).
+    if (!res.error) router.push({ pathname: '/auth/reset-code', params: { email: email.trim() } });
   });
 
   return (
