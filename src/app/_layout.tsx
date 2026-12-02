@@ -19,6 +19,7 @@ import { usePushNotifications } from '@/features/notifications/push';
 import { useRealtime } from '@/features/realtime/live';
 import { useAccountRestorePrompt } from '@/features/profile/profile-service';
 import { ErrorView, ForceUpdate } from '@/features/system/system-screens';
+import { useSystemMonitor } from '@/features/system/system-monitor';
 import { useSystem } from '@/features/system/system-store';
 import { ThemeProvider, useTheme } from '@/theme/theme-provider';
 
@@ -35,6 +36,7 @@ function RootStack() {
   usePushNotifications();
   useRealtime();
   usePendingInviteLink();
+  useSystemMonitor();
   // F6: desteklenmeyen sürümde uygulamanın tamamı kapanır.
   if (updateRequired) return <ForceUpdate />;
   return (

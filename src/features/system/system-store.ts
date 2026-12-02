@@ -1,9 +1,8 @@
 import { router } from 'expo-router';
 import { create } from 'zustand';
 
-// MOCK sistem durumu.
-// TODO: online → expo-network useNetworkState; updateRequired → uzaktan yapılandırma (min_supported_version);
-//       bildirim izni → expo-notifications (requestPermissionsAsync).
+// Sistem durumu. online ve updateRequired system-monitor.ts'ten gelir (expo-network, min_app_version);
+// geliştirmede /dev/states ile elle değiştirilebilir.
 
 type State = {
   online: boolean;
