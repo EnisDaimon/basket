@@ -118,7 +118,7 @@ export const useSession = create<SessionState>((set, get) => ({
     }
     const userId = get().userId;
     if (!userId) return { error: 'network' };
-    // TODO(E): profil fotoğrafı Storage'a (512×512 WebP, docs/02 §3.4).
+    // Fotoğraf, profil satırı oluştuktan sonra ayrı yüklenir (profile-setup → uploadAvatar).
     const { error } = await supabase.from('profiles').insert({
       id: userId,
       username: profile.username,
@@ -138,9 +138,11 @@ export const useSession = create<SessionState>((set, get) => ({
   },
 
   blockForAge: async () => {
-    // 13 yaş altı: profil oluşturulmaz, oturum kapatılır (docs/08 §5).
-    // TODO(supabase): profilsiz auth kullanıcısının silinmesi (delete-account fonksiyonu, E bölümü).
-    if (supabase) await supabase.auth.signOut();
+    // 13 yaş altı: profil oluşturulmaz, auth kaydı silinir ve oturum kapatılır (docs/08 §5).
+    if (supabase) {
+      await supabase.rpc('discard_my_signup');
+      await supabase.auth.signOut({ scope: 'local' });
+    }
     const until = Date.now() + 24 * 60 * 60 * 1000;
     writeDevice(AGE_BLOCK_KEY, String(until));
     set({ status: 'signedOut', profile: undefined, email: undefined, userId: undefined, ageBlockedUntil: until });

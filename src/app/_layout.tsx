@@ -12,6 +12,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
+import { usePendingInviteLink } from '@/features/auth/pending-link';
 import { useSession } from '@/features/auth/session-store';
 import { useGameSync } from '@/features/game/use-submit-attempt';
 import { usePushNotifications } from '@/features/notifications/push';
@@ -33,6 +34,7 @@ function RootStack() {
   useAccountRestorePrompt();
   usePushNotifications();
   useRealtime();
+  usePendingInviteLink();
   // F6: desteklenmeyen sürümde uygulamanın tamamı kapanır.
   if (updateRequired) return <ForceUpdate />;
   return (

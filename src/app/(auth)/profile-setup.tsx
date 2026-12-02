@@ -15,6 +15,8 @@ import { TextField } from '@/components/ui/text-field';
 import { ageOn, MIN_AGE } from '@/features/auth/schemas';
 import { isAgeBlocked, useSession } from '@/features/auth/session-store';
 import { CityPicker } from '@/features/profile/city-picker';
+import { uploadAvatar } from '@/features/profile/profile-service';
+import { isSupabaseConfigured } from '@/lib/supabase';
 import { useUsernameCheck } from '@/features/profile/use-username-check';
 import { useTheme } from '@/theme/theme-provider';
 
@@ -77,6 +79,9 @@ export default function ProfileSetup() {
       router.replace('/age-gate');
     } else if (res.error) {
       setSaveError(t(res.error === 'usernameTaken' ? 'profileSetup.usernameTaken' : res.error === 'server' ? 'auth.serverError' : 'auth.networkError'));
+    } else if (photo && isSupabaseConfigured) {
+      // Profil oluştu, uygulama açılıyor; fotoğraf arka planda yüklenir. Başarısız olursa Profili düzenle'den tekrar eklenir.
+      void uploadAvatar(photo).catch(() => undefined);
     }
   };
 
