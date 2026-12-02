@@ -1182,6 +1182,7 @@ export type Database = {
       league_invite_code: { Args: { p_league: string }; Returns: string }
       league_invite_preview: { Args: { p_code: string }; Returns: Json }
       leave_league: { Args: { p_league: string }; Returns: undefined }
+      min_app_version: { Args: { p_platform: string }; Returns: string }
       my_badges: {
         Args: never
         Returns: {
