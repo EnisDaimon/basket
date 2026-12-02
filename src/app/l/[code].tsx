@@ -18,7 +18,7 @@ import { useTheme } from '@/theme/theme-provider';
 
 /**
  * C7 · Davetle lige katılma onayı. Derin bağlantı: basket.app/l/<kod> (docs/03 §2).
- * TODO: kayıt olmadan gelen kullanıcı için kayıt sonrası bu ekrana dönüş (A-1, 5. adım).
+ * Oturum yokken gelen link kayıt/giriş sonrası buraya döner (features/auth/pending-link).
  */
 export default function JoinLeague() {
   const { t } = useTranslation();
