@@ -1117,6 +1117,7 @@ export type Database = {
       delete_league: { Args: { p_league: string }; Returns: undefined }
       delete_my_account: { Args: never; Returns: undefined }
       discard_my_signup: { Args: never; Returns: undefined }
+      export_my_data: { Args: never; Returns: Json }
       duel_detail: { Args: { p_duel: string }; Returns: Json }
       duel_rank: { Args: { p_duel: string; p_user: string }; Returns: number }
       expire_premiums: { Args: never; Returns: undefined }

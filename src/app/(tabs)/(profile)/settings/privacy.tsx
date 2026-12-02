@@ -11,14 +11,25 @@ import { SectionHeader } from '@/components/ui/section-header';
 import { SegmentControl } from '@/components/ui/segment-control';
 import { Text } from '@/components/ui/text';
 import { ToggleRow } from '@/components/ui/toggle';
+import { exportMyData } from '@/features/profile/profile-service';
 import { useSettings, useSettingsLoad } from '@/features/settings/settings-store';
+import { isSupabaseConfigured } from '@/lib/supabase';
 
 /** E9 · Gizlilik: profil görünürlüğü, analitik, veri indirme (KVKK). */
 export default function Privacy() {
   const { t } = useTranslation();
   const { privateProfile, setPrivate, analytics, setAnalytics } = useSettings();
   useSettingsLoad();
-  const [requested, setRequested] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const download = async () => {
+    if (!isSupabaseConfigured) return;
+    setBusy(true);
+    setFailed(false);
+    const res = await exportMyData().catch(() => ({ error: 'network' as const }));
+    setBusy(false);
+    setFailed(!!res.error);
+  };
   const points = privateProfile ? ['priv1', 'priv2', 'priv3'] : ['pub1', 'pub2', 'pub3'];
 
   return (
@@ -60,11 +71,16 @@ export default function Privacy() {
         <Text variant="body/s" color="text/tertiary">
           {t('settings.downloadNote')}
         </Text>
-        {/* TODO(supabase): veri dışa aktarma işi (edge function) → hazır olunca bildirim. */}
-        <Button kind="outline" label={t('settings.download')} leadingIcon="download" disabled={requested} onPress={() => setRequested(true)} />
-        {requested ? (
-          <Text variant="body/s" color="state/success" accessibilityLiveRegion="polite">
-            {t('settings.downloadRequested')}
+        <Button
+          kind="outline"
+          label={busy ? t('settings.downloadPreparing') : t('settings.download')}
+          leadingIcon="download"
+          disabled={busy}
+          onPress={() => void download()}
+        />
+        {failed ? (
+          <Text variant="body/s" color="game/invalid" accessibilityLiveRegion="polite">
+            {t('settings.downloadFailed')}
           </Text>
         ) : null}
       </View>
