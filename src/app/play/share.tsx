@@ -7,6 +7,7 @@ import { Linking, Share, StyleSheet, useWindowDimensions, View, type ViewInstanc
 import { captureRef } from 'react-native-view-shot';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Logo } from '@/components/brand/logo';
 import { CourtMap } from '@/components/court/court-map';
 import { NavBar } from '@/components/navigation/nav-bar';
 import { Button } from '@/components/ui/button';
@@ -92,12 +93,7 @@ export default function ShareCard() {
       <View style={styles.body}>
         {/* Temadan bağımsız koyu kart (dışa aktarılan görsel). */}
         <View ref={card} collapsable={false} style={[styles.card, { width: cardW, aspectRatio: 4 / 5 }]} accessibilityLabel={max ? `${p.name} ${score}/${max}` : `${p.name} ${score}`}>
-          <View style={styles.logo}>
-            <View style={styles.accent} />
-            <Text variant="title/l" style={styles.white}>
-              Swish
-            </Text>
-          </View>
+          <Logo height={30} color="#FFFFFF" />
           <Tag kind="brand" icon="flame" label={p.name} />
           <View style={styles.baseline}>
             <Text variant="hud/score" style={[styles.white, styles.score]}>
@@ -142,8 +138,6 @@ const styles = StyleSheet.create({
   white: { color: '#FFFFFF' },
   body: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 16, padding: 16 },
   card: { backgroundColor: '#111118', padding: 24, gap: 10, justifyContent: 'space-between' },
-  logo: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  accent: { width: 8, height: 24, backgroundColor: '#FF5A1F' },
   baseline: { flexDirection: 'row', alignItems: 'baseline', gap: 6 },
   score: { fontSize: 88, lineHeight: 88 },
   center: { alignItems: 'center' },
