@@ -77,6 +77,12 @@
         "projectId": "e4b19700-95f7-4ec4-a073-09136042c9c4"
       }
     },
-    "owner": "enis.daimon"
+    "owner": "enis.daimon",
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/e4b19700-95f7-4ec4-a073-09136042c9c4"
+    }
   }
 }
