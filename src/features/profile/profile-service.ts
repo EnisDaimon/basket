@@ -1,4 +1,6 @@
+import { File, Paths } from 'expo-file-system';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
+import * as Sharing from 'expo-sharing';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Alert } from 'react-native';
@@ -129,4 +131,19 @@ export async function restoreMyAccount() {
   const { db } = ctx();
   const { error } = await db.rpc('restore_my_account');
   return done(error);
+}
+
+// ---------------------------------------------------------------- veri dışa aktarma (E9, KVKK)
+/** Bütün veriyi JSON dosyasına yazar ve paylaşım menüsünü açar (Dosyalar'a kaydet, e-posta vb.). */
+export async function exportMyData(): Promise<{ error?: 'network' | 'unavailable' }> {
+  const { db } = ctx();
+  const { data, error } = await db.rpc('export_my_data');
+  if (error || !data) return { error: 'network' };
+  if (!(await Sharing.isAvailableAsync())) return { error: 'unavailable' };
+  const file = new File(Paths.cache, `swish-verilerim-${new Date().toISOString().slice(0, 10)}.json`);
+  if (file.exists) file.delete();
+  file.create();
+  file.write(JSON.stringify(data, null, 2));
+  await Sharing.shareAsync(file.uri, { mimeType: 'application/json', UTI: 'public.json' });
+  return {};
 }
