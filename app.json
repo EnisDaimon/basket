@@ -41,7 +41,10 @@
             "image": "./assets/images/splash-logo.png",
             "backgroundColor": "#0B0B0F"
           },
-          "resizeMode": "contain"
+          "resizeMode": "contain",
+          "android": {
+            "imageWidth": 170
+          }
         }
       ],
       "@react-native-community/datetimepicker",
