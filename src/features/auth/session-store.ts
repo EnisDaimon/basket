@@ -5,6 +5,11 @@ import { usePremium } from '@/features/premium/premium-store';
 
 import { cityId, cityName } from './auth-service';
 
+// Store oluşturulurken okunuyor; o yüzden en üstte olmalı (const TDZ).
+const CACHE_KEY = 'basket.profile';
+const ONBOARDING_KEY = 'basket.onboardingSeen';
+const AGE_BLOCK_KEY = 'basket.ageBlockedUntil';
+
 /**
  * loading       → oturum cihazdan okunuyor (splash açık kalır)
  * signedOut     → karşılama ve giriş ekranları (A)
@@ -163,10 +168,6 @@ if (supabase) {
     }
   });
 }
-
-const CACHE_KEY = 'basket.profile';
-const ONBOARDING_KEY = 'basket.onboardingSeen';
-const AGE_BLOCK_KEY = 'basket.ageBlockedUntil';
 
 /** Cihaz ayarları (expo-sqlite localStorage, eşzamanlı): ilk ekran açılmadan okunabilir. */
 function readDevice(key: string): string | null {
