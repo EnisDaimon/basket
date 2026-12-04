@@ -10,7 +10,10 @@ const pluginName = (p) => (Array.isArray(p) ? p[0] : p);
 module.exports = ({ config }) => {
   const freeSigning = process.env.FREE_SIGNING === '1';
   let plugins = [...(config.plugins ?? [])];
-  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  // Ücretsiz geliştirme derlemesi ayrı paket kimliğiyle (app.basket.dev) çalışır; Google'da ayrı iOS istemcisi var.
+  const iosClientId = freeSigning
+    ? process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID_DEV
+    : process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
   if (iosClientId) {
     // "<önek>.apps.googleusercontent.com" → "com.googleusercontent.apps.<önek>"
     const prefix = iosClientId.replace('.apps.googleusercontent.com', '');

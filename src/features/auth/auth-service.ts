@@ -1,4 +1,5 @@
 import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Application from 'expo-application';
 import * as Crypto from 'expo-crypto';
 import * as Linking from 'expo-linking';
 import { Platform } from 'react-native';
@@ -67,7 +68,11 @@ async function signInWithApple(): Promise<{ error?: AuthError }> {
 
 async function signInWithGoogle(): Promise<{ error?: AuthError }> {
   const webClientId = process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID;
-  const iosClientId = process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
+  // Ücretsiz geliştirme derlemesi (app.basket.dev) Google'da ayrı iOS istemcisiyle kayıtlı.
+  const iosClientId =
+    Application.applicationId === 'app.basket.dev'
+      ? process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID_DEV
+      : process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID;
   if (!webClientId || (Platform.OS === 'ios' && !iosClientId)) return { error: 'unavailable' };
   // Kütüphane native modül ister; yalnızca kullanılınca yüklenir (Expo Go'da açılışı bozmasın).
   const { GoogleSignin, isSuccessResponse } = await import('@react-native-google-signin/google-signin');
