@@ -29,6 +29,11 @@
     }
   },
   "submit": {
-    "production": {}
+    "production": {
+      "ios": {
+        "ascAppId": "6842936152",
+        "appleTeamId": "8GPP26TXM2"
+      }
+    }
   }
 }
