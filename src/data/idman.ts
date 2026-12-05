@@ -20,10 +20,8 @@ export type IdmanGame = {
   title: string;
   description: string;
   icon: IconName;
-  /** Mevcut oyun motorunda oynanan karşılık (data/catalog.ts). */
-  playableId?: string;
-  /** Kendi ekranı olan İdman oyunu (kişisel rekor, sıralamaya girmez). */
-  route?: '/drill/step-back';
+  /** İdman oyunu (features/drills): kişisel rekor, sıralamaya girmez. Yoksa "Yakında". */
+  drillId?: string;
 };
 
 export type VideoGroup = { id: string; title: string; icon: IconName; videos: IdmanVideo[] };
@@ -35,30 +33,30 @@ export const SHOOT_GAMES: IdmanGame[] = [
   {
     id: 'yildiz',
     title: 'Yıldız oyunu',
-    description: '10 nokta, soldan sağa: önce orta mesafe, sonra üçlük.',
+    description: '10 nokta, her noktadan 2 şut: önce orta mesafe, sonra üçlük.',
     icon: 'star',
-    playableId: 'cift-mesafe',
+    drillId: 'yildiz',
   },
   {
     id: 'bir-adim-geri',
     title: 'Bir adım geri',
     description: 'Turnikeden üçlüğe, sonra geri turnikeye: her basketten sonra bir adım.',
     icon: 'step-back',
-    route: '/drill/step-back',
+    drillId: 'step-back',
   },
   {
     id: 'dunya-turu',
     title: 'Dünya turu',
-    description: 'Potanın çevresindeki noktalardan sırayla şut.',
+    description: 'Köşeden köşeye 5 üçlük noktası: basket atmadan sonrakine geçme.',
     icon: 'globe',
-    playableId: 'dunya-turu',
+    drillId: 'dunya-turu',
   },
   {
     id: '60-saniye',
     title: '60 saniye',
     description: 'Bir dakikada olabildiğince çok basket.',
     icon: 'timer',
-    playableId: 'acik-saha',
+    drillId: '60-saniye',
   },
 ];
 

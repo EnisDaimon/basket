@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { Redirect, router, useLocalSearchParams } from 'expo-router';
 import { useTranslation } from 'react-i18next';
 import { StyleSheet, View } from 'react-native';
 
@@ -10,47 +10,63 @@ import { HeroIcon } from '@/components/ui/hero-icon';
 import { SectionHeader } from '@/components/ui/section-header';
 import { StatBox } from '@/components/ui/stat-box';
 import { Text } from '@/components/ui/text';
-import { formatDuration, useStepBackBest } from '@/features/drills/step-back';
+import { drillTarget, findDrill, formatDuration, useDrillBest, type Drill } from '@/features/drills/drills';
 import { usePortrait } from '@/features/play/use-orientation';
 
-/** İdman › Bir adım geri: kurallar ve kişisel rekor. */
-export default function StepBackIntro() {
+/** İdman oyunu girişi: kurallar ve kişisel rekor. */
+export default function DrillIntroRoute() {
+  const { id } = useLocalSearchParams<{ id: string }>();
+  const d = findDrill(id);
+  if (!d) return <Redirect href="/idman" />;
+  return <DrillIntro d={d} />;
+}
+
+function DrillIntro({ d }: { d: Drill }) {
   const { t } = useTranslation();
   usePortrait();
-  const best = useStepBackBest();
-  const rules = [t('stepBack.rule1'), t('stepBack.rule2'), t('stepBack.rule3'), t('stepBack.rule4')];
+  const best = useDrillBest(d.id);
+  const rules = [...d.rules, t('drill.phoneRule')];
 
   return (
     <Screen
       contentGap={24}
-      header={<NavBar title={t('stepBack.title')} />}
-      footer={<Button label={t('stepBack.start')} leadingIcon="play-fill" onPress={() => router.push('/drill/step-back/game')} />}>
+      header={<NavBar title={d.title} />}
+      footer={<Button label={t('drill.start')} leadingIcon="play-fill" onPress={() => router.push({ pathname: '/drill/[id]/game', params: { id: d.id } })} />}>
       <View style={styles.intro}>
-        <HeroIcon icon="step-back" />
+        <HeroIcon icon={d.icon} />
         <Text variant="title/l" accessibilityRole="header">
-          {t('stepBack.title')}
+          {d.title}
         </Text>
         <Text variant="body/m" color="text/secondary">
-          {t('stepBack.introBody')}
+          {d.body}
         </Text>
       </View>
       <View style={styles.section}>
-        <SectionHeader title={t('stepBack.bestTitle')} />
+        <SectionHeader title={t('drill.bestTitle')} />
         {best ? (
           <View style={styles.stats}>
-            <StatBox label={t('stepBack.time')} value={formatDuration(best.timeMs)} />
-            <StatBox label={t('stepBack.shots')} value={String(best.shots)} />
+            {d.kind === 'progress' ? (
+              <>
+                <StatBox label={t('drill.time')} value={formatDuration(best.timeMs)} />
+                <StatBox label={t('drill.shots')} value={String(best.shots)} />
+              </>
+            ) : (
+              <>
+                <StatBox label={t('drill.baskets')} value={d.kind === 'fixed' ? `${best.made}/${drillTarget(d)}` : String(best.made)} />
+                {d.kind === 'fixed' ? <StatBox label={t('drill.time')} value={formatDuration(best.timeMs)} /> : <StatBox label={t('drill.shots')} value={String(best.shots)} />}
+              </>
+            )}
           </View>
         ) : (
           <Card style={styles.empty}>
             <Text variant="body/m" color="text/secondary">
-              {t('stepBack.noBest')}
+              {t('drill.noBest')}
             </Text>
           </Card>
         )}
       </View>
       <View style={styles.section}>
-        <SectionHeader title={t('stepBack.rulesTitle')} />
+        <SectionHeader title={t('drill.rulesTitle')} />
         {rules.map((r, i) => (
           <View key={r} style={styles.rule}>
             <Text variant="numeric" color="brand/primary" style={styles.ruleNo}>

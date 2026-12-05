@@ -16,7 +16,6 @@ import {
   type IdmanTab,
   type VideoGroup,
 } from '@/data/idman';
-import { startGame } from '@/features/play/start';
 import { useTheme } from '@/theme/theme-provider';
 
 /** İdman sekmesi: Şut (form analizi, geliştirici oyunlar, şut formu videoları), Dribbling, Dayanıklılık. */
@@ -64,9 +63,9 @@ function ShootTab() {
             title={g.title}
             meta={g.description}
             icon={g.icon}
-            tone={g.playableId || g.route ? 'lime' : 'neutral'}
-            soonLabel={g.playableId || g.route ? undefined : t('idman.soon')}
-            onPress={g.route ? () => router.push(g.route!) : g.playableId ? () => startGame(g.playableId!) : undefined}
+            tone={g.drillId ? 'lime' : 'neutral'}
+            soonLabel={g.drillId ? undefined : t('idman.soon')}
+            onPress={g.drillId ? () => router.push({ pathname: '/drill/[id]', params: { id: g.drillId! } }) : undefined}
           />
         ))}
       </View>
