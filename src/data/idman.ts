@@ -33,8 +33,9 @@ export const SHOOT_GAMES: IdmanGame[] = [
   {
     id: 'yildiz',
     title: 'Yıldız oyunu',
-    description: 'Tek kişilik yıldız şut oyunu.',
+    description: '10 nokta, soldan sağa: önce orta mesafe, sonra üçlük.',
     icon: 'star',
+    playableId: 'cift-mesafe',
   },
   {
     id: 'bir-adim-geri',
