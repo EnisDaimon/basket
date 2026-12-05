@@ -47,6 +47,7 @@ function RootStack() {
           <Stack.Screen name="(tabs)" />
           <Stack.Screen name="(account)" />
           <Stack.Screen name="play" options={{ gestureEnabled: false }} />
+          <Stack.Screen name="form" />
           <Stack.Screen name="l/[code]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="i/[code]" />
           <Stack.Screen name="premium" options={{ presentation: 'modal' }} />

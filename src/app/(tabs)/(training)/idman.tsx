@@ -1,4 +1,4 @@
-import { useLocalSearchParams } from 'expo-router';
+import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, StyleSheet, View } from 'react-native';
@@ -54,8 +54,7 @@ function ShootTab() {
     <>
       <View style={styles.section}>
         <SectionHeader title={t('idman.formTitle')} />
-        {/* TODO(vision): form analizi kamera/poz modülüne bağlanacak. */}
-        <IdmanRow title={t('idman.formCard')} meta={t('idman.formDesc')} icon="camera" tone="brand" soonLabel={t('idman.soon')} />
+        <IdmanRow title={t('idman.formCard')} meta={t('idman.formDesc')} icon="camera" tone="brand" onPress={() => router.push('/form')} />
       </View>
       <View style={styles.section}>
         <SectionHeader title={t('idman.gamesTitle')} />
