@@ -20,8 +20,10 @@ export type IdmanGame = {
   title: string;
   description: string;
   icon: IconName;
-  /** Mevcut oyun motorunda oynanan karşılık (data/catalog.ts). Boşsa kuralları henüz netleşmedi. */
+  /** Mevcut oyun motorunda oynanan karşılık (data/catalog.ts). */
   playableId?: string;
+  /** Kendi ekranı olan İdman oyunu (kişisel rekor, sıralamaya girmez). */
+  route?: '/drill/step-back';
 };
 
 export type VideoGroup = { id: string; title: string; icon: IconName; videos: IdmanVideo[] };
@@ -40,8 +42,9 @@ export const SHOOT_GAMES: IdmanGame[] = [
   {
     id: 'bir-adim-geri',
     title: 'Bir adım geri',
-    description: 'Her basketten sonra bir adım geri git.',
+    description: 'Turnikeden üçlüğe, sonra geri turnikeye: her basketten sonra bir adım.',
     icon: 'step-back',
+    route: '/drill/step-back',
   },
   {
     id: 'dunya-turu',
