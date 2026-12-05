@@ -11,7 +11,7 @@ const TABS: Record<string, { label: string; icon: IconName; activeIcon: IconName
   '(play)': { label: 'tabs.play', icon: 'basketball', activeIcon: 'basketball-fill' },
   '(rankings)': { label: 'tabs.rankings', icon: 'trophy', activeIcon: 'trophy-fill' },
   '(duels)': { label: 'tabs.duels', icon: 'duel', activeIcon: 'duel-fill' },
-  '(training)': { label: 'tabs.training', icon: 'run', activeIcon: 'run-fill' },
+  '(training)': { label: 'tabs.training', icon: 'cone', activeIcon: 'cone-fill' },
 };
 
 /** Figma: Components / Tab Bar + Tab Item. */
