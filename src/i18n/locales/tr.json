@@ -863,13 +863,79 @@
       "conditioning": "Dayanıklılık"
     },
     "formTitle": "Form analizi",
-    "formCard": "Şut formunu analiz et",
     "formDesc": "Şut atarken kendini çek; dirsek, diz ve bitiriş hatalarını gör.",
     "gamesTitle": "Geliştirici oyunlar",
     "soon": "Yakında",
     "videoSoon": "Video yakında",
     "videoCount": "{{count}} video",
     "noVideosTitle": "Henüz video yok",
-    "noVideosBody": "Videolar yakında eklenecek."
+    "noVideosBody": "Videolar yakında eklenecek.",
+    "formCard": "Şut formunu analiz et"
+  },
+  "form": {
+    "title": "Form analizi",
+    "introTitle": "Şut formunu analiz et",
+    "introBody": "Dirseğini, dizini, topu bırakışını ve bitirişini ölçüp neyi düzeltmen gerektiğini söyleriz. Görüntü telefonundan çıkmaz.",
+    "modeTitle": "Nasıl analiz edelim?",
+    "modeVideo": "Video çek",
+    "modeVideoSub": "5 saniyelik bir çekim, sonra ayrıntılı sonuç.",
+    "modeLive": "Canlı analiz",
+    "modeLiveSub": "Her şuttan hemen sonra ekranda sonuç.",
+    "setupTitle": "Çekimden önce",
+    "setup1": "Telefonu yanına, 3–4 metre uzağa, bel hizasına koy.",
+    "setup2": "Baştan ayağa bütün vücudun kadrajda görünsün.",
+    "setup3": "Şut atan kolun kameraya dönük olsun.",
+    "setup4": "Arkanda başka biri olmasın, ışık önden gelsin.",
+    "start": "Kamerayı aç",
+    "permissionTitle": "Kamera izni gerekli",
+    "permissionBody": "Şut formunu görmek için kamerayı kullanırız. Görüntü telefonundan çıkmaz, kaydedilmez.",
+    "permissionAllow": "İzin ver",
+    "openSettings": "Ayarları aç",
+    "frameHint": "Bütün vücudun kadrajda olsun",
+    "record": "Kaydı başlat",
+    "recording": "Kaydediliyor · {{sec}} sn",
+    "stop": "Durdur",
+    "liveWaiting": "Şut bekleniyor…",
+    "liveLast": "Son şut",
+    "liveDetails": "Ayrıntılar",
+    "liveShots": "{{count}} şut",
+    "cameraUnavailable": "Kamera açılamadı. Bu cihazda kamera yok ya da başka bir uygulama kullanıyor.",
+    "mockNote": "Örnek sonuçlar: analiz motoru henüz bağlanmadı.",
+    "analyzing": "Şutların analiz ediliyor…",
+    "resultTitle": "Sonuç",
+    "shotN": "Şut {{n}}",
+    "score": "Form puanı",
+    "noShotTitle": "Şut bulunamadı",
+    "noShotBody": "Videoda şut göremedik. Bütün vücudun kadrajda olacak şekilde tekrar dene.",
+    "errorTitle": "Analiz yapılamadı",
+    "errorBody": "Bir sorun oldu. Tekrar dener misin?",
+    "again": "Tekrar çek",
+    "done": "Bitti",
+    "checks": {
+      "elbow": "Dirsek",
+      "knee": "Diz",
+      "release": "Bırakma",
+      "followThrough": "Bitiriş"
+    },
+    "grade": {
+      "good": "Doğru",
+      "fix": "Düzelt",
+      "unknown": "Ölçülemedi"
+    },
+    "good": {
+      "elbow": "Dirseğin topun altında ve potaya hizalı.",
+      "knee": "Dizlerini yeterince büküp gücü bacaklardan alıyorsun.",
+      "release": "Dizlerin açılırken topu bırakıyorsun; hareket tek parça.",
+      "followThrough": "Bileğini kırıp kolunu havada tutuyorsun."
+    },
+    "hint": {
+      "elbowOut": "Dirseğin dışa açılıyor. Dirseği topun altına, potaya doğru getir.",
+      "elbowAngle": "Atış anında dirsek açın dar. Kolunu 90 dereceye yakın tut.",
+      "kneeShallow": "Dizlerini az büküyorsun. Biraz daha çök, gücü bacaktan al.",
+      "releaseLate": "Topu geç bırakıyorsun. Dizlerin açılırken topu bırak, hareketi bölme.",
+      "releaseLow": "Topu alçaktan bırakıyorsun. Bırakma noktasını başının üstüne taşı.",
+      "followShort": "Bitirişi kısa kesiyorsun. Bileğini kır, top potaya girene kadar kolunu havada tut."
+    },
+    "unknownBody": "Bu kısım görüntüden ölçülemedi. Kadraj ve ışığı kontrol et."
   }
 }
