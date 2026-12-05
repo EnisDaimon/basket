@@ -23,7 +23,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "app.basket"
+      "package": "jamlabs.swish.app"
     },
     "web": {
       "output": "server",
