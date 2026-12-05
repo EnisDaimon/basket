@@ -66,6 +66,15 @@
             "photo"
           ]
         }
+      ],
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Swish, şut formunu analiz etmek için kamerayı kullanır.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false,
+          "barcodeScannerEnabled": false
+        }
       ]
     ],
     "experiments": {
