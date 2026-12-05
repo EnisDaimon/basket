@@ -868,6 +868,8 @@
     "gamesTitle": "Geliştirici oyunlar",
     "soon": "Yakında",
     "videoSoon": "Video yakında",
-    "videoCount": "{{count}} video"
+    "videoCount": "{{count}} video",
+    "noVideosTitle": "Henüz video yok",
+    "noVideosBody": "Videolar yakında eklenecek."
   }
 }

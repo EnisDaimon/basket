@@ -82,6 +82,7 @@ function Videos({ group }: { group: VideoGroup }) {
     <View style={styles.section}>
       <SectionHeader title={group.title} />
       <View style={styles.list}>
+        {group.videos.length ? null : <VideoRow title={t('idman.noVideosTitle')} meta={t('idman.noVideosBody')} soon />}
         {group.videos.map((v) => (
           <VideoRow
             key={v.id}
