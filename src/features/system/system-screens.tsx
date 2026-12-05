@@ -9,7 +9,7 @@ import { Text } from '@/components/ui/text';
 import { useTheme } from '@/theme/theme-provider';
 
 // TODO(karar): mağaza kimlikleri yayından sonra.
-const STORE_URL = Platform.select({ ios: 'https://apps.apple.com/app/basket', default: 'https://play.google.com/store/apps/details?id=app.basket' });
+const STORE_URL = Platform.select({ ios: 'https://apps.apple.com/app/id6842936152', default: 'https://play.google.com/store/apps/details?id=jamlabs.swish.app' });
 
 /** F6 · Zorunlu güncelleme. Uygulamanın tamamını kapatır; kapatma/geri yok. */
 export function ForceUpdate() {

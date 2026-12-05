@@ -9,7 +9,7 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "icon": "./assets/images/icon.png",
-      "bundleIdentifier": "app.basket",
+      "bundleIdentifier": "jamlabs.swish.app",
       "usesAppleSignIn": true,
       "config": {
         "usesNonExemptEncryption": false

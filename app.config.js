@@ -2,7 +2,7 @@
 // Google ile giriş: iOS istemci kimliği tanımlıysa eklentisi eklenir; yoksa derleme bozulmaz, buton "henüz hazır değil" der.
 //
 // FREE_SIGNING=1: ücretsiz Apple ID (kişisel takım) ile telefona yerel geliştirme derlemesi. Ücretsiz hesap push ve
-// "Apple ile giriş" yetkilerini vermediği için bu iki eklenti çıkarılır, paket kimliği ayrılır (app.basket mağaza sürümüne kalır).
+// "Apple ile giriş" yetkilerini vermediği için bu iki eklenti çıkarılır, paket kimliği ayrılır (jamlabs.swish.app mağaza sürümüne kalır).
 // DEV_LAUNCH_URL: geliştirme istemcisi açılışta doğrudan bu Metro adresine bağlanır (ör. http://192.168.1.10:8081).
 const FREE_SIGNING_OFF = ['expo-notifications', 'expo-apple-authentication'];
 const pluginName = (p) => (Array.isArray(p) ? p[0] : p);
