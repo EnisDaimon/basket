@@ -14,6 +14,8 @@ type Props = {
   width?: number;
   /** HUD (kamera üstü) sürümü: koyu zemin, kapalı bölgeler soluk. */
   hud?: boolean;
+  /** Hikâye kartı sürümü: zemin yok, beyaz çizgiler, yalnızca kapalı olmayan bölgeler görünür (fotoğraf üstü). */
+  story?: boolean;
   /** Bölge seçimi (D5 özel challenge oluşturucu). */
   onZonePress?: (zone: ZoneCode) => void;
 };
@@ -23,7 +25,7 @@ const H = 210;
 const MARKER = 24;
 
 /** Figma: Components / Court Map + Zone Marker. Yarım saha krokisi, 11 bölge. */
-export function CourtMap({ states = {}, fallback = 'default', width = W, hud = false, onZonePress }: Props) {
+export function CourtMap({ states = {}, fallback = 'default', width = W, hud = false, story = false, onZonePress }: Props) {
   const { colors } = useTheme();
   const s = width / W;
 
@@ -40,20 +42,29 @@ export function CourtMap({ states = {}, fallback = 'default', width = W, hud = f
     }
   };
 
+  const line = story ? 'rgba(255,255,255,0.9)' : '#94A3B8';
+  const lineW = story ? 2.5 : 1.5;
   return (
     <View
-      style={{ width, height: H * s, backgroundColor: hud ? 'rgba(255,255,255,0.06)' : colors['surface/sunken'], borderRadius: 4, overflow: 'hidden' }}
+      style={{
+        width,
+        height: H * s,
+        backgroundColor: story ? 'transparent' : hud ? 'rgba(255,255,255,0.06)' : colors['surface/sunken'],
+        borderRadius: 4,
+        overflow: 'hidden',
+      }}
       accessibilityRole="image">
       <Svg width={width} height={H * s} viewBox={`0 0 ${W} ${H}`} fill="none">
-        <Path d="M40 0V70A126.5 126.5 0 0 0 300 70V0" stroke="#94A3B8" strokeWidth={1.5} />
-        <Rect x={122} y={0} width={96} height={120} stroke="#94A3B8" strokeWidth={1.5} />
-        <Path d="M122 120A48 48 0 0 0 218 120" stroke="#94A3B8" strokeWidth={1.5} />
-        <Path d="M150 14H190" stroke="#94A3B8" strokeWidth={1.5} />
+        <Path d="M40 0V70A126.5 126.5 0 0 0 300 70V0" stroke={line} strokeWidth={lineW} />
+        <Rect x={122} y={0} width={96} height={120} stroke={line} strokeWidth={lineW} />
+        <Path d="M122 120A48 48 0 0 0 218 120" stroke={line} strokeWidth={lineW} />
+        <Path d="M150 14H190" stroke={line} strokeWidth={lineW} />
         <Ellipse cx={170} cy={28} rx={7} ry={7} stroke={colors['brand/primary']} strokeWidth={2} />
       </Svg>
       {ZONE_CODES.map((code) => {
         const z = ZONES[code];
         const state = states[code] ?? fallback;
+        if (story && state === 'off') return null;
         const m = marker(state);
         const size = MARKER * s;
         return (
