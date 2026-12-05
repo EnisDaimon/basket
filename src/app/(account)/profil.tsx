@@ -1,11 +1,10 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { ProfileHeader } from '@/components/cards/profile-parts';
 import { SessionRow } from '@/components/cards/session-row';
-import { Icon } from '@/components/icon/icon';
-import { TopBar } from '@/components/navigation/top-bar';
+import { NavBar } from '@/components/navigation/nav-bar';
 import { Button } from '@/components/ui/button';
 import { SectionHeader } from '@/components/ui/section-header';
 import { ME } from '@/data/mock-profile';
@@ -21,7 +20,7 @@ import { toBadge, useMyBadges, useMyCityRank } from '@/features/rankings/ranking
 import { isSupabaseConfigured } from '@/lib/supabase';
 import type { Badge } from '@/data/mock-profile';
 
-/** E1 · Profil: kimlik, toplamlar, sezon rozetleri, en iyi skorlar, son oyunlar. */
+/** E1 · Profil (sağ üstteki profil resminden açılır, geri ile kapanır): kimlik, toplamlar, sezon rozetleri, en iyi skorlar, son oyunlar. */
 export default function MyProfile() {
   const { t } = useTranslation();
   const me = useMe();
@@ -40,14 +39,7 @@ export default function MyProfile() {
 
   return (
     <View style={[styles.flex, { backgroundColor: colors['surface/base'] }]}>
-      <TopBar
-        title={t('profile.title')}
-        right={
-          <Pressable accessibilityRole="button" accessibilityLabel={t('profile.settings')} onPress={() => router.push('/settings')} style={styles.iconBtn}>
-            <Icon name="settings" size={22} />
-          </Pressable>
-        }
-      />
+      <NavBar title={t('profile.title')} action={{ icon: 'settings', label: t('profile.settings'), onPress: () => router.push('/settings') }} />
       <ScrollView contentContainerStyle={styles.content}>
         <ProfileHeader
           avatarUri={me.avatarUri}
@@ -102,5 +94,4 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   content: { padding: 16, gap: 24, paddingBottom: 32 },
   gap8: { gap: 8 },
-  iconBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 });

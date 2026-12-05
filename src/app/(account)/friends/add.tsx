@@ -79,7 +79,7 @@ export default function AddFriend() {
                   name={p.name}
                   meta={`@${p.handle} · ${p.city}`}
                   avatarUri={'avatarUri' in p ? p.avatarUri : undefined}
-                  onPress={() => router.push({ pathname: '/player/[handle]', params: { handle: p.handle } })}
+                  onPress={() => router.push({ pathname: '/(account)/player/[handle]', params: { handle: p.handle } })}
                   action={
                     isFriend
                       ? undefined
