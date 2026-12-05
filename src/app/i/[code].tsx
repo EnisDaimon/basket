@@ -28,5 +28,5 @@ export default function InviteLink() {
   }
   if (!handle) return <Redirect href="/friends/add" />;
   // Profil sayfası birden çok sekmede (paylaşılan rota): davet linki her zaman Profil sekmesinde açılır.
-  return <Redirect href={{ pathname: '/(tabs)/(profile)/player/[handle]', params: { handle } }} />;
+  return <Redirect href={{ pathname: '/(account)/player/[handle]', params: { handle } }} />;
 }

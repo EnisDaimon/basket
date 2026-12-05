@@ -45,6 +45,7 @@ function RootStack() {
       <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors['surface/base'] } }}>
         <Stack.Protected guard={signedIn}>
           <Stack.Screen name="(tabs)" />
+          <Stack.Screen name="(account)" />
           <Stack.Screen name="play" options={{ gestureEnabled: false }} />
           <Stack.Screen name="l/[code]" options={{ presentation: 'modal' }} />
           <Stack.Screen name="i/[code]" />

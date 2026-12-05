@@ -3,6 +3,7 @@
     "play": "Oyna",
     "rankings": "Sıralama",
     "duels": "Düellolar",
+    "training": "İdman",
     "profile": "Profil"
   },
   "common": {
@@ -853,5 +854,20 @@
         ]
       }
     }
+  },
+  "idman": {
+    "title": "İdman",
+    "tabs": {
+      "shoot": "Şut",
+      "dribbling": "Dribbling",
+      "conditioning": "Dayanıklılık"
+    },
+    "formTitle": "Form analizi",
+    "formCard": "Şut formunu analiz et",
+    "formDesc": "Şut atarken kendini çek; dirsek, diz ve bitiriş hatalarını gör.",
+    "gamesTitle": "Geliştirici oyunlar",
+    "soon": "Yakında",
+    "videoSoon": "Video yakında",
+    "videoCount": "{{count}} video"
   }
 }

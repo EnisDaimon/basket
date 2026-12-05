@@ -11,7 +11,7 @@ export default function TabsLayout() {
       <Tabs.Screen name="(rankings)" />
       {/* Rozet: yanıt bekleyen düello sayısı (docs/03 §2). */}
       <Tabs.Screen name="(duels)" options={{ tabBarBadge: incoming || undefined }} />
-      <Tabs.Screen name="(profile)" />
+      <Tabs.Screen name="(training)" />
     </Tabs>
   );
 }

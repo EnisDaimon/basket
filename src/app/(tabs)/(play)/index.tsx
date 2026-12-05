@@ -1,13 +1,12 @@
 import { router } from 'expo-router';
 import { useTranslation } from 'react-i18next';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { lightForScheme } from '@/components/cards/court-art';
 import { DuelBanner, HeroChallengeCard, ModeCard, PromoBanner, UserGreetingCard } from '@/components/cards/home-cards';
 import { SessionRow } from '@/components/cards/session-row';
 import { Icon } from '@/components/icon/icon';
 import { TopBar } from '@/components/navigation/top-bar';
-import { Avatar } from '@/components/ui/avatar';
 import { SectionHeader } from '@/components/ui/section-header';
 import { CHALLENGES, findPlayable, TIME_ATTACKS } from '@/data/catalog';
 import { FEATURED_ID, MOCK_PLAYER } from '@/data/mock-player';
@@ -44,18 +43,9 @@ export default function PlayHome() {
       <TopBar
         title={t('tabs.play')}
         right={
-          <>
-            <View style={styles.iconBtn}>
-              <Icon name="globe" size={22} />
-            </View>
-            <Pressable
-              accessibilityRole="button"
-              accessibilityLabel={t('tabs.profile')}
-              onPress={() => router.navigate('/profil')}
-              style={styles.avatar}>
-              <Avatar size={36} me />
-            </Pressable>
-          </>
+          <View style={styles.iconBtn}>
+            <Icon name="globe" size={22} />
+          </View>
         }
       />
       <ScrollView contentContainerStyle={styles.content}>
@@ -141,5 +131,4 @@ const styles = StyleSheet.create({
   modes: { flexDirection: 'row', gap: 16 },
   recent: { gap: 8 },
   iconBtn: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
-  avatar: { width: 36, height: 36, borderRadius: 4, alignItems: 'center', justifyContent: 'center' },
 });

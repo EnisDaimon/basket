@@ -1,7 +1,10 @@
+import { router } from 'expo-router';
 import type { ReactNode } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { useTranslation } from 'react-i18next';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { Avatar } from '@/components/ui/avatar';
 import { Text } from '@/components/ui/text';
 
 import { OfflineBanner } from './offline-banner';
@@ -9,10 +12,11 @@ import { useTheme } from '@/theme/theme-provider';
 
 type Props = { title: string; right?: ReactNode };
 
-/** Figma: Components / Top Bar. Ana sekmelerin üst barı. */
+/** Figma: Components / Top Bar. Ana sekmelerin üst barı; en sağda Profil'i açan profil resmi. */
 export function TopBar({ title, right }: Props) {
   const { colors } = useTheme();
   const insets = useSafeAreaInsets();
+  const { t } = useTranslation();
   return (
     <View
       style={[
@@ -26,7 +30,17 @@ export function TopBar({ title, right }: Props) {
             {title}
           </Text>
         </View>
-        <View style={styles.actions}>{right}</View>
+        <View style={styles.actions}>
+          {right}
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={t('tabs.profile')}
+            onPress={() => router.navigate('/profil')}
+            hitSlop={4}
+            style={styles.avatar}>
+            <Avatar size={36} me />
+          </Pressable>
+        </View>
       </View>
       <OfflineBanner />
     </View>
@@ -39,4 +53,5 @@ const styles = StyleSheet.create({
   titleGroup: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   accent: { width: 8, height: 24 },
   actions: { flexDirection: 'row', alignItems: 'center', gap: 8 },
+  avatar: { width: 40, height: 40, alignItems: 'center', justifyContent: 'center' },
 });

@@ -34,7 +34,7 @@ function Friends({ initialTab }: { initialTab: Tab }) {
   const friends = empty ? [] : store.friends;
   const friendCount = empty ? 0 : store.friendCount;
   const [tab, setTab] = useState<Tab>(initialTab);
-  const openPlayer = (handle: string) => router.push({ pathname: '/player/[handle]', params: { handle } });
+  const openPlayer = (handle: string) => router.push({ pathname: '/(account)/player/[handle]', params: { handle } });
 
   return (
     <View style={[styles.flex, { backgroundColor: colors['surface/base'] }]}>

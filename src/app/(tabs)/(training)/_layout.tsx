@@ -2,10 +2,10 @@ import { Stack } from 'expo-router';
 
 import { useTheme } from '@/theme/theme-provider';
 
-/** Profil sekmesi: E1 → E2/E3/E4/E6 ve alt sayfaları. */
-export const unstable_settings = { anchor: 'profil' };
+/** İdman sekmesi: Şut, Dribbling, Dayanıklılık. */
+export const unstable_settings = { anchor: 'idman' };
 
-export default function ProfileStack() {
+export default function TrainingStack() {
   const { colors } = useTheme();
   return <Stack screenOptions={{ headerShown: false, contentStyle: { backgroundColor: colors['surface/base'] } }} />;
 }
